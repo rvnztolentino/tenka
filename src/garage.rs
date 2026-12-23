@@ -121,6 +121,8 @@ fn write(path: &Path, codes: &BTreeSet<String>) -> io::Result<()> {
         text.push_str(code);
         text.push('\n');
     }
+    // If the file is a link, such as into a backed-up folder, keep the link.
+    let path = &fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
     let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
     let result = File::create(&temporary)
         .and_then(|mut file| {
@@ -221,6 +223,18 @@ mod tests {
         assert!(problem.unwrap().contains("too large"));
         assert!(garage.collect("F20C").unwrap());
         assert_eq!(fs::read(folder.file()).unwrap(), huge);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_file_stays_a_link() {
+        let folder = Folder::with(b"");
+        let real = folder.0.join("backup.txt");
+        fs::rename(folder.file(), &real).unwrap();
+        std::os::unix::fs::symlink(&real, folder.file()).unwrap();
+        folder.open().collect("F20C").unwrap();
+        assert!(fs::symlink_metadata(folder.file()).unwrap().is_symlink());
+        assert!(fs::read_to_string(&real).unwrap().contains("F20C"));
     }
 
     #[test]

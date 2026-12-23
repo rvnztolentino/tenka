@@ -4,6 +4,7 @@
 //! spark plugs are at the top.
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
+use std::sync::LazyLock;
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -59,7 +60,7 @@ fn draw_housing(buf: &mut Buffer, area: Rect, number: u8, sim: &Sim) {
     let scale = ((half_width - WALL) / (RATIO + 1.0)).min((half_height - WALL) / (RATIO - 1.0));
     let wall = WALL / scale;
     let middle = (f64::from(area.width / 2) + 0.5, half_height);
-    let housing = Housing::new();
+    let housing = &*HOUSING;
 
     let shaft_angle = sim.rotor(number).since_firing.to_radians() - FRAC_PI_2;
     let rotor = (shaft_angle.cos(), shaft_angle.sin());
@@ -77,12 +78,18 @@ fn draw_housing(buf: &mut Buffer, area: Rect, number: u8, sim: &Sim) {
     paint(buf, area, |p: Point| {
         let p = ((p.0 - middle.0) / scale, (p.1 - middle.1) / scale);
         let from_middle = distance(p, (0.0, 0.0));
-        let edge = housing.radius(p.1.atan2(p.0));
-        if from_middle > edge + wall {
+        if from_middle > RATIO + 1.0 + wall {
             return theme::BACKGROUND;
         }
-        if from_middle > edge {
-            return shell;
+        // Anything nearer than the narrowest part is inside the housing.
+        if from_middle > RATIO - 1.0 {
+            let edge = housing.radius(p.1.atan2(p.0));
+            if from_middle > edge + wall {
+                return theme::BACKGROUND;
+            }
+            if from_middle > edge {
+                return shell;
+            }
         }
         let from_rotor = (p.0 - rotor.0, p.1 - rotor.1);
         let along = |d: Point| from_rotor.0 * d.0 + from_rotor.1 * d.1;
@@ -116,6 +123,9 @@ fn flank(across: f64) -> f64 {
 
 /// The housing curve (an epitrochoid) as a table from direction to radius.
 struct Housing([f64; Housing::STEPS]);
+
+/// The curve never changes, so it is worked out once.
+static HOUSING: LazyLock<Housing> = LazyLock::new(Housing::new);
 
 impl Housing {
     const STEPS: usize = 180;

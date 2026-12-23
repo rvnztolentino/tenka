@@ -96,6 +96,11 @@ impl App {
         }
     }
 
+    /// Whether the screen changes without a key press.
+    pub fn is_moving(&self) -> bool {
+        !self.paused || self.notice.is_some()
+    }
+
     /// Puts an engine in the garage once it is at its redline.
     fn collect(&mut self, index: usize, rpm: f64) {
         let engine = &self.engines[index];

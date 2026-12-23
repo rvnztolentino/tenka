@@ -13,6 +13,8 @@ use tenka::garage::{self, Garage};
 use tenka::{data, ui};
 
 const FRAME: Duration = Duration::from_millis(25);
+/// How often to look for a kill signal while nothing moves on the screen.
+const REST: Duration = Duration::from_millis(200);
 
 const HELP: &str = "\
 tenka 点火 - explore and rev legendary JDM engines
@@ -25,7 +27,8 @@ Needs a terminal of at least 80x24. Press q to quit.
   -V, --version  Show the version";
 
 fn main() -> ExitCode {
-    match std::env::args().nth(1).as_deref() {
+    let argument = std::env::args_os().nth(1);
+    match argument.as_ref().map(|a| a.to_string_lossy()).as_deref() {
         None => {}
         Some("-h" | "--help") => {
             println!("{HELP}");
@@ -36,7 +39,7 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Some(other) => {
-            eprintln!("tenka: unknown option {other}\n\n{HELP}");
+            eprintln!("tenka: unknown option {other:?}\n\n{HELP}");
             return ExitCode::from(2);
         }
     }
@@ -93,9 +96,23 @@ fn run(mut terminal: DefaultTerminal, mut app: App, stop: &AtomicBool) -> io::Re
             panic!("crash requested by TENKA_TEST_CRASH");
         }
 
-        while event::poll(FRAME.saturating_sub(now.elapsed()))? {
-            if let Event::Key(key) = event::read()? {
-                app.on_key(key);
+        // Handle keys until the next frame is due. The time limit also holds
+        // when keys arrive faster than they can be handled.
+        loop {
+            let moving = app.is_moving();
+            let wait = if moving { FRAME } else { REST };
+            let left = wait.saturating_sub(now.elapsed());
+            if event::poll(left)? {
+                if let Event::Key(key) = event::read()? {
+                    app.on_key(key);
+                }
+                // A paused screen only changes after a key or a resize.
+                if !moving || app.quit {
+                    break;
+                }
+            }
+            if now.elapsed() >= wait {
+                break;
             }
         }
     }
