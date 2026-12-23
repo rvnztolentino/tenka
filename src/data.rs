@@ -4,7 +4,15 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
-const FILES: &[(&str, &str)] = &[("2jz-gte.toml", include_str!("../data/engines/2jz-gte.toml"))];
+macro_rules! engine_files {
+    ($($name:literal),+ $(,)?) => {
+        &[$(($name, include_str!(concat!("../data/engines/", $name, ".toml")))),+]
+    };
+}
+
+const FILES: &[(&str, &str)] = engine_files![
+    "13b-rew", "2jz-gte", "4g63t", "b16b", "ej207", "f20c", "rb26dett", "sr20det",
+];
 
 /// A published figure together with where, when and by whom it was published.
 #[derive(Debug, Clone, Deserialize)]
@@ -64,18 +72,58 @@ pub struct Fact {
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Layout {
     Inline { cylinders: u8 },
+    Boxer { cylinders: u8 },
+    Rotary { rotors: u8 },
 }
 
 impl Layout {
+    /// Number of cylinders, or of rotors in a rotary.
     pub fn cylinders(self) -> u8 {
         match self {
-            Layout::Inline { cylinders } => cylinders,
+            Layout::Inline { cylinders } | Layout::Boxer { cylinders } => cylinders,
+            Layout::Rotary { rotors } => rotors,
         }
     }
 
     pub fn name(self) -> String {
         match self {
             Layout::Inline { cylinders } => format!("inline-{cylinders}"),
+            Layout::Boxer { cylinders } => format!("flat-{cylinders}"),
+            Layout::Rotary { rotors } => format!("{rotors}-rotor"),
+        }
+    }
+
+    /// Shaft degrees between one firing and the next.
+    pub fn firing_interval(self) -> u16 {
+        let cycle = match self {
+            Layout::Rotary { .. } => 360,
+            _ => 720,
+        };
+        cycle / u16::from(self.cylinders())
+    }
+
+    /// The usual firing order for this layout. The animation falls back on it
+    /// when an engine has no confirmed order, and the screen says so.
+    pub fn typical_order(self) -> Vec<u8> {
+        match self {
+            Layout::Inline { cylinders: 4 } => vec![1, 3, 4, 2],
+            Layout::Inline { cylinders: 6 } => vec![1, 5, 3, 6, 2, 4],
+            Layout::Boxer { cylinders: 4 } => vec![1, 3, 2, 4],
+            Layout::Boxer { cylinders: 6 } => vec![1, 6, 3, 2, 5, 4],
+            _ => (1..=self.cylinders()).collect(),
+        }
+    }
+
+    fn check(self) -> Result<(), String> {
+        let supported = match self {
+            Layout::Inline { cylinders } => (2..=6).contains(&cylinders),
+            Layout::Boxer { cylinders } => matches!(cylinders, 2 | 4 | 6),
+            Layout::Rotary { rotors } => (1..=4).contains(&rotors),
+        };
+        if supported {
+            Ok(())
+        } else {
+            Err(format!("cannot draw a {}", self.name()))
         }
     }
 }
@@ -134,6 +182,7 @@ impl Engine {
     /// Checks the data rules: every figure is backed by a manufacturer source
     /// or by two independent ones, and the numbers agree with each other.
     pub fn check(&self) -> Result<(), String> {
+        self.layout.check()?;
         self.check_figure("power", &self.power)?;
         self.check_figure("torque", &self.torque)?;
         self.check_figure("displacement", &self.displacement)?;
@@ -228,7 +277,9 @@ mod tests {
     use super::*;
 
     fn engine() -> Engine {
-        load().unwrap().remove(0)
+        let mut all = load().unwrap();
+        all.retain(|e| e.code == "2JZ-GTE");
+        all.remove(0)
     }
 
     #[test]
@@ -254,6 +305,34 @@ mod tests {
         let mut e = engine();
         e.redline.as_mut().unwrap().sources.truncate(1);
         assert!(e.check().is_err());
+    }
+
+    #[test]
+    fn engines_are_sorted_by_redline_with_unknown_ones_last() {
+        let redlines: Vec<_> = load().unwrap().iter().map(Engine::redline_rpm).collect();
+        let known = redlines.iter().flatten().count();
+        assert!(redlines[..known].iter().all(Option::is_some));
+        assert!(redlines[..known].is_sorted_by(|a, b| a >= b));
+    }
+
+    #[test]
+    fn typical_orders_name_every_cylinder_once() {
+        for engine in load().unwrap() {
+            let mut order = engine.layout.typical_order();
+            order.sort_unstable();
+            assert!(order.into_iter().eq(1..=engine.layout.cylinders()));
+        }
+    }
+
+    #[test]
+    fn no_source_is_listed_without_being_used() {
+        for (file, text) in FILES {
+            let e: Engine = toml::from_str(text).unwrap();
+            for source in &e.sources {
+                let quoted = format!("\"{}\"", source.id);
+                assert!(text.matches(&quoted).count() > 1, "{file}: {quoted}");
+            }
+        }
     }
 
     #[test]

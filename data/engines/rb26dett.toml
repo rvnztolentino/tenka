@@ -1,0 +1,100 @@
+code = "RB26DETT"
+maker = "Nissan"
+car = "Skyline GT-R (BNR34)"
+description = "Twin-turbo 2.6 straight-six built to win touring car races."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+[power]
+ps = 280
+rpm = 6800
+market = "Japan"
+year = 2000
+sources = ["nissan"]
+
+[torque]
+nm = 392
+rpm = 4400
+market = "Japan"
+year = 2000
+sources = ["nissan"]
+note = "The R32 GT-R was listed at 353 N·m and the R33 at 368 N·m."
+
+[displacement]
+cc = 2568
+market = "Japan"
+year = 2000
+sources = ["nissan"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 73.7
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki"]
+
+[firing_order]
+order = [1, 5, 3, 6, 2, 4]
+market = "All"
+year = 2000
+sources = ["haltech", "carscounsel"]
+
+[redline]
+rpm = 8000
+market = "Not stated"
+year = 1999
+sources = ["jbskyline", "supercars", "8020"]
+
+[fact]
+text = "Stayed at 280 PS for its whole life while torque rose 353 to 392 N·m."
+sources = ["nissan", "catalogue"]
+
+[[sources]]
+id = "nissan"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 280"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-NISSAN/car-SKYLINE/200010/1505772/"
+
+[[sources]]
+id = "wiki"
+kind = "independent"
+name = "Wikipedia, Nissan RB engine"
+url = "https://en.wikipedia.org/wiki/Nissan_RB_engine"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, RB20/25/26 engine"
+url = "https://support.haltech.com/portal/en/kb/articles/rb-engine"
+
+[[sources]]
+id = "carscounsel"
+kind = "independent"
+name = "Cars Counsel, RB26 firing order"
+url = "https://carscounsel.com/rb26-firing-order/"
+
+[[sources]]
+id = "jbskyline"
+kind = "independent"
+name = "JB Skyline, R34 GT-R specifications"
+url = "https://www.jbskyline.net/r34/gtr/specs/"
+
+[[sources]]
+id = "supercars"
+kind = "independent"
+name = "supercars.net, 1999 Skyline GT-R"
+url = "https://www.supercars.net/blog/1999-nissan-skyline-gtr/"
+
+[[sources]]
+id = "8020"
+kind = "independent"
+name = "8020 Automotive, RB26DETT guide"
+url = "https://8020automotive.com/nissan-rb26dett-engine-guide/"

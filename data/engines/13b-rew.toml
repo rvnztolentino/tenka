@@ -1,0 +1,94 @@
+code = "13B-REW"
+maker = "Mazda"
+car = "RX-7 Type RS (FD3S)"
+description = "Twin-rotor engine with sequential twin turbos. No pistons."
+
+[layout]
+kind = "rotary"
+rotors = 2
+
+[power]
+ps = 280
+rpm = 6500
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-rx7"]
+note = "Earlier FD3S cars were listed at 255 and 265 PS."
+
+[torque]
+nm = 314
+rpm = 5000
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-rx7"]
+
+[displacement]
+cc = 1308
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-wankel"]
+
+[firing_order]
+order = [1, 2]
+market = "All"
+year = 1995
+sources = ["haltech", "fueltech"]
+
+[redline]
+rpm = 8000
+market = "Not stated"
+year = 1993
+sources = ["drivingline", "drifted", "octane"]
+note = "Conflicts: evo quotes 7,000 rpm for UK cars, and Best Car says the warning buzzer sounds near 7,600."
+
+[fact]
+text = "Each rotor fires once per turn of the shaft. A piston needs two turns."
+sources = ["fueltech", "haltech"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-MAZDA/car-RX7/200010/2502436/"
+
+[[sources]]
+id = "wiki-rx7"
+kind = "independent"
+name = "Wikipedia, Mazda RX-7"
+url = "https://en.wikipedia.org/wiki/Mazda_RX-7"
+
+[[sources]]
+id = "wiki-wankel"
+kind = "independent"
+name = "Wikipedia, Mazda Wankel engine"
+url = "https://en.wikipedia.org/wiki/Mazda_Wankel_engine"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, Rotary engine"
+url = "https://support.haltech.com/portal/en/kb/articles/tuning-rotary-engines"
+
+[[sources]]
+id = "fueltech"
+kind = "independent"
+name = "FuelTech, rotary engine setup guide"
+url = "https://cdn.shopify.com/s/files/1/0013/0698/4500/files/How_to_Setup_Rotary_Engine_with_FuelTech_ECU_ENG-0.pdf"
+
+[[sources]]
+id = "drivingline"
+kind = "independent"
+name = "Driving Line, stock 1993 RX-7 R1"
+url = "https://www.drivingline.com/articles/looking-back-driving-a-bone-stock-1993-mazda-rx-7-r1/"
+
+[[sources]]
+id = "drifted"
+kind = "independent"
+name = "Drifted, 13B engine guide"
+url = "https://drifted.com/13b-engine"
+
+[[sources]]
+id = "octane"
+kind = "independent"
+name = "Octane, RX-7 FD guide"
+url = "https://www.octanevehicles.com/guides/mazda-rx-7-fd"

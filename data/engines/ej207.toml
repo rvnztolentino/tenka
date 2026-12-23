@@ -1,0 +1,89 @@
+code = "EJ207"
+maker = "Subaru"
+car = "Impreza WRX STI (GDB)"
+description = "Turbo flat-four with its cylinders lying on their sides."
+
+[layout]
+kind = "boxer"
+cylinders = 4
+
+[power]
+ps = 280
+rpm = 6400
+market = "Japan"
+year = 2005
+sources = ["idom", "carsales"]
+
+[torque]
+nm = 422
+rpm = 4400
+market = "Japan"
+year = 2005
+sources = ["idom", "carsales"]
+note = "Listed at 373 N·m in 2000 and 412 N·m in 2004."
+
+[displacement]
+cc = 1994
+market = "Japan"
+year = 2000
+sources = ["catalogue", "motorreviewer"]
+
+[bore_stroke]
+bore_mm = 92.0
+stroke_mm = 75.0
+market = "Japan"
+year = 2000
+sources = ["catalogue", "motorreviewer"]
+
+[firing_order]
+order = [1, 3, 2, 4]
+market = "All"
+year = 2005
+sources = ["wiki-ej", "motorreviewer"]
+
+[redline]
+rpm = 8000
+market = "Japan"
+year = 2005
+sources = ["wiki-ej", "enginetechspecs"]
+note = "This is the factory rev limit. Conflict: GoAuto saw 7,500 rpm on the 2002 Australian car's tachometer."
+
+[fact]
+text = "Torque rose from 373 N·m in 2000 to 422 N·m at the end of 2005."
+sources = ["catalogue", "idom"]
+
+[[sources]]
+id = "idom"
+kind = "independent"
+name = "221616.com, Impreza WRX STI Dec 2005"
+url = "https://221616.com/catalog/subaru/impreza/199211_200706/10031522/"
+
+[[sources]]
+id = "carsales"
+kind = "independent"
+name = "carsales, 2005 Impreza WRX STI"
+url = "https://www.carsales.com.au/research/subaru/impreza/2005/wrx-sti/275aec5c-e8c3-498a-97fa-8b5b7c19a794/"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-SUBARU/car-IMPREZA_WRX/200010/4502349/"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Subaru EJ20"
+url = "https://www.motorreviewer.com/engine.php?engine_id=56"
+
+[[sources]]
+id = "wiki-ej"
+kind = "independent"
+name = "Wikipedia, Subaru EJ engine"
+url = "https://en.wikipedia.org/wiki/Subaru_EJ_engine"
+
+[[sources]]
+id = "enginetechspecs"
+kind = "independent"
+name = "Engine Tech Specs, EJ207"
+url = "https://www.enginetechspecs.com/subaru_ej207_technical_data.html"

@@ -3,7 +3,8 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-use super::theme::{self, Rgb, mix};
+use super::shapes::{Point, distance_to_line, draw_number, gas_color, paint, stroke_label};
+use super::theme;
 use super::{bold, on, put};
 use crate::sim::{Cycle, Sim, Stroke};
 
@@ -37,11 +38,11 @@ pub fn draw(buf: &mut Buffer, area: Rect, sim: &Sim, cylinders: u8) {
 
     for i in 0..count {
         let bay = Rect::new(left + i * (width + 1), area.y, width, area.height);
-        draw_cylinder(buf, bay, i + 1, sim.cylinder(i as u8 + 1));
+        draw_cylinder(buf, bay, i as u8 + 1, sim.cylinder(i as u8 + 1));
     }
 }
 
-fn draw_cylinder(buf: &mut Buffer, bay: Rect, number: u16, cycle: Cycle) {
+fn draw_cylinder(buf: &mut Buffer, bay: Rect, number: u8, cycle: Cycle) {
     let firing = cycle.is_firing();
     let gas = gas_color(cycle);
     let centre = bay.x + bay.width / 2;
@@ -59,12 +60,7 @@ fn draw_cylinder(buf: &mut Buffer, bay: Rect, number: u16, cycle: Cycle) {
     if cycle.stroke == Stroke::Exhaust {
         put(buf, right - 1, head, "▲", on(theme::EXHAUST));
     }
-    let plate = if firing {
-        bold(theme::CREAM).bg(theme::color(theme::RED))
-    } else {
-        bold(theme::CREAM)
-    };
-    put(buf, centre - 1, head, &format!(" {number} "), plate);
+    draw_number(buf, centre - 1, head, number, firing);
 
     // Bore, gas and piston.
     let top = head + 1;
@@ -104,21 +100,12 @@ fn draw_cylinder(buf: &mut Buffer, bay: Rect, number: u16, cycle: Cycle) {
     }
 
     // Stroke label.
-    let (name, color) = match cycle.stroke {
-        Stroke::Intake => ("INTAKE", theme::INTAKE),
-        Stroke::Compression if bay.width >= 11 => ("COMPRESSION", theme::COMPRESSION),
-        Stroke::Compression => ("COMPRESS", theme::COMPRESSION),
-        Stroke::Power => ("POWER", theme::RED),
-        Stroke::Exhaust => ("EXHAUST", theme::EXHAUST),
-    };
+    let (name, color) = stroke_label(cycle.stroke, bay.width);
     let x = bay.x + (bay.width.saturating_sub(name.len() as u16)) / 2;
     put(buf, x, label, name, bold(color));
 }
 
 /// Draws the connecting rod and crank throw below the piston.
-///
-/// Each cell is split into an upper and a lower pixel, which are close to
-/// square. Shapes are blended at the edges so that they turn smoothly.
 fn draw_crank(buf: &mut Buffer, bay: Rect, top: u16, crank_top: u16, skirt: i32, cycle: Cycle) {
     let angle = cycle.since_firing.to_radians();
     let shaft = (
@@ -126,66 +113,23 @@ fn draw_crank(buf: &mut Buffer, bay: Rect, top: u16, crank_top: u16, skirt: i32,
         f64::from(crank_top - top) * 2.0 + SHAFT_DEPTH,
     );
     let up = (angle.sin(), -angle.cos());
-    let pin = (shaft.0 + THROW * up.0, shaft.1 + THROW * up.1);
+    let throw = THROW.min(f64::from(bay.width - 2) / 2.0 - 0.5);
+    let pin = (shaft.0 + throw * up.0, shaft.1 + throw * up.1);
     let wrist = (shaft.0, f64::from(skirt) / 4.0);
 
-    let color_at = |x: f64, y: f64| {
-        let from_shaft = (x - shaft.0, y - shaft.1);
+    let area = Rect::new(bay.x + 1, top, bay.width - 2, crank_top + CRANK_ROWS - top);
+    paint(buf, area, |p: Point| {
+        let from_shaft = (p.0 - shaft.0, p.1 - shaft.1);
         let counterweight = from_shaft.0.hypot(from_shaft.1) < 2.7
             && from_shaft.0 * up.0 + from_shaft.1 * up.1 < 0.3;
-        if (x - pin.0).hypot(y - pin.1) < 0.75 {
-            Some(theme::AMBER)
-        } else if distance_to_line((x, y), wrist, pin) < 0.5 {
-            Some(theme::ROD)
-        } else if counterweight || distance_to_line((x, y), shaft, pin) < 0.8 {
-            Some(theme::CRANK)
+        if (p.0 - pin.0).hypot(p.1 - pin.1) < 0.75 {
+            theme::AMBER
+        } else if distance_to_line(p, wrist, pin) < 0.5 {
+            theme::ROD
+        } else if counterweight || distance_to_line(p, shaft, pin) < 0.8 {
+            theme::CRANK
         } else {
-            None
+            theme::BACKGROUND
         }
-    };
-    let pixel = |column: u16, half_row: u16| {
-        const SAMPLES: u16 = 4;
-        let mut sum = [0.0; 3];
-        for i in 0..SAMPLES * SAMPLES {
-            let x = f64::from(column) + (f64::from(i % SAMPLES) + 0.5) / f64::from(SAMPLES);
-            let y = f64::from(half_row) + (f64::from(i / SAMPLES) + 0.5) / f64::from(SAMPLES);
-            let c = color_at(x, y).unwrap_or(theme::BACKGROUND);
-            for (total, channel) in sum.iter_mut().zip([c.0, c.1, c.2]) {
-                *total += f64::from(channel);
-            }
-        }
-        let [r, g, b] = sum.map(|v| (v / f64::from(SAMPLES * SAMPLES)).round() as u8);
-        (r, g, b)
-    };
-
-    for row in 0..crank_top + CRANK_ROWS - top {
-        for column in 0..bay.width - 2 {
-            let (upper, lower) = (pixel(column, row * 2), pixel(column, row * 2 + 1));
-            let style = on(upper).bg(theme::color(lower));
-            put(buf, bay.x + 1 + column, top + row, "▀", style);
-        }
-    }
-}
-
-fn distance_to_line(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
-    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-    let length = dx * dx + dy * dy;
-    let t = if length == 0.0 {
-        0.0
-    } else {
-        (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / length).clamp(0.0, 1.0)
-    };
-    (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
-}
-
-/// Colour of the gas above the piston.
-fn gas_color(cycle: Cycle) -> Rgb {
-    let p = cycle.progress;
-    match cycle.stroke {
-        Stroke::Intake => mix(theme::BACKGROUND, theme::INTAKE, 0.55 + 0.1 * p),
-        Stroke::Compression => mix(theme::BACKGROUND, theme::COMPRESSION, 0.35 + 0.6 * p),
-        Stroke::Power if cycle.is_firing() => theme::RED,
-        Stroke::Power => mix(theme::RED, (74, 24, 17), p),
-        Stroke::Exhaust => mix(theme::BACKGROUND, theme::EXHAUST, 0.45 - 0.1 * p),
-    }
+    });
 }

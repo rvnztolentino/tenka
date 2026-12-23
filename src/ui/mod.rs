@@ -1,6 +1,9 @@
 //! The screen. Everything fits 80x24 and spreads out on larger terminals.
 
+mod boxer;
 mod inline;
+mod rotary;
+mod shapes;
 pub mod theme;
 
 use ratatui::buffer::Buffer;
@@ -97,6 +100,8 @@ pub fn draw(app: &App, buf: &mut Buffer) {
     let engine = Rect::new(right.x, right.y + 2, right.width, tach.y - right.y - 2);
     match app.engine().layout {
         Layout::Inline { cylinders } => inline::draw(buf, engine, &app.sim, cylinders),
+        Layout::Boxer { cylinders } => boxer::draw(buf, engine, &app.sim, cylinders),
+        Layout::Rotary { rotors } => rotary::draw(buf, engine, &app.sim, rotors),
     }
     draw_tachometer(buf, tach, app);
 
@@ -125,6 +130,9 @@ fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
     put(buf, area.x + 7, area.y, "点火", bold(CREAM));
     let (text, style) = if app.paused {
         (" PAUSED ", on(BACKGROUND).bg(color(AMBER)))
+    } else if app.engine().redline.is_none() {
+        // It revs to its power peak instead, and never shows a red zone.
+        ("redline not confirmed: revs to its power peak", on(MUTED))
     } else if app.sim.at_redline() {
         (" REDLINE ", bold(CREAM).bg(color(RED)))
     } else {
@@ -179,7 +187,14 @@ fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
     // The scale ends on a full thousand and leaves room for a red zone.
     let full_scale = ((sim.limit() + 500.0) / 1000.0).ceil() * 1000.0;
     let lit = sim.rpm() / full_scale * cells;
-    let red_from = sim.limit() / full_scale * cells;
+    // Without a confirmed redline there is no red zone to show.
+    let confirmed = app.engine().redline.is_some();
+    let red_from = if confirmed {
+        sim.limit() / full_scale * cells
+    } else {
+        cells
+    };
+    let at_redline = confirmed && sim.at_redline();
 
     const LEFT_BLOCKS: [&str; 8] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
     for i in 0..area.width {
@@ -190,7 +205,7 @@ fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
         } else {
             theme::TRACK
         };
-        let bar = if sim.at_redline() || red_zone {
+        let bar = if at_redline || red_zone {
             RED
         } else {
             mix(mix(BACKGROUND, AMBER, 0.55), AMBER, at / red_from)
@@ -207,16 +222,16 @@ fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
         let x = (at / full_scale * (cells - 1.0)).round() as u16;
         let text = mark.to_string();
         let x = x.min(area.width - width(&text));
-        let style = on(if at >= sim.limit() { RED } else { MUTED });
+        let style = on(if confirmed && at >= sim.limit() {
+            RED
+        } else {
+            MUTED
+        });
         put(buf, area.x + x, area.y + 1, &text, style);
     }
 
     let y = area.y + 2;
-    let number = if sim.at_redline() {
-        bold(RED)
-    } else {
-        bold(AMBER)
-    };
+    let number = if at_redline { bold(RED) } else { bold(AMBER) };
     let rpm = format!("{:>6}", thousands(sim.rpm()));
     put(buf, area.x, y, &rpm, number);
     put(buf, area.x + 7, y, "rpm", on(MUTED));
@@ -231,41 +246,49 @@ fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
 struct Spec {
     label: &'static str,
     width: u16,
-    /// `None` means the figure is not confirmed.
-    lines: Option<[String; 2]>,
+    lines: [String; 2],
+    /// False when the lines only say that the figure is not confirmed.
+    confirmed: bool,
+}
+
+impl Spec {
+    fn new(label: &'static str, width: u16, lines: Option<[String; 2]>) -> Self {
+        let confirmed = lines.is_some();
+        let lines = lines.unwrap_or_else(|| ["not".into(), "confirmed".into()]);
+        Spec {
+            label,
+            width,
+            lines,
+            confirmed,
+        }
+    }
 }
 
 fn specs(engine: &Engine) -> [Spec; 6] {
     let at = |rpm: f64| format!("@ {} rpm", thousands(rpm));
-    [
-        Spec {
-            label: "POWER",
-            width: 13,
-            lines: engine.power.as_ref().map(|f| {
-                let ps = format!("{} PS", trim(f.value.ps));
-                [ps, at(f.value.rpm)]
-            }),
-        },
-        Spec {
-            label: "TORQUE",
-            width: 13,
-            lines: engine.torque.as_ref().map(|f| {
-                let nm = format!("{:.0} N·m", f.value.nm);
-                [nm, at(f.value.rpm)]
-            }),
-        },
-        Spec {
-            label: "DISPLACEMENT",
-            width: 13,
-            lines: engine.displacement.as_ref().map(|f| {
-                let cc = format!("{} cc", thousands(f.value.cc));
-                [cc, engine.layout.name()]
-            }),
-        },
-        Spec {
-            label: "BORE × STROKE",
-            width: 15,
-            lines: engine.bore_stroke.as_ref().map(|f| {
+    let power = engine
+        .power
+        .as_ref()
+        .map(|f| [format!("{} PS", trim(f.value.ps)), at(f.value.rpm)]);
+    let torque = engine
+        .torque
+        .as_ref()
+        .map(|f| [format!("{:.0} N·m", f.value.nm), at(f.value.rpm)]);
+    let displacement = engine.displacement.as_ref().map(|f| {
+        let cc = format!("{} cc", thousands(f.value.cc));
+        [cc, engine.layout.name()]
+    });
+    let size = match engine.layout {
+        // A rotary has no bore or stroke. Each rotor sweeps the same volume.
+        Layout::Rotary { rotors } => {
+            let lines = engine.displacement.as_ref().map(|f| {
+                let each = f.value.cc / f64::from(rotors);
+                [format!("{rotors} × {each:.0} cc"), "no bore/stroke".into()]
+            });
+            Spec::new("ROTORS", 15, lines)
+        }
+        _ => {
+            let lines = engine.bore_stroke.as_ref().map(|f| {
                 let (bore, stroke) = (f.value.bore_mm, f.value.stroke_mm);
                 let shape = if (bore - stroke).abs() < 0.05 {
                     "square"
@@ -275,24 +298,29 @@ fn specs(engine: &Engine) -> [Spec; 6] {
                     "undersquare"
                 };
                 [format!("{bore:.1} × {stroke:.1} mm"), shape.into()]
-            }),
-        },
-        Spec {
-            label: "FIRING ORDER",
-            width: 14,
-            lines: engine.firing_order.as_ref().map(|f| {
-                let order: Vec<String> = f.value.order.iter().map(u8::to_string).collect();
-                let interval = 720 / order.len();
-                [order.join("-"), format!("every {interval}°")]
-            }),
-        },
-        Spec {
-            label: "PER LITRE",
-            width: 9,
-            lines: engine
-                .ps_per_litre()
-                .map(|n| [format!("{n:.1} PS"), String::new()]),
-        },
+            });
+            Spec::new("BORE × STROKE", 15, lines)
+        }
+    };
+    let firing = engine.firing_order.as_ref().map(|f| {
+        let order: Vec<String> = f.value.order.iter().map(u8::to_string).collect();
+        let interval = engine.layout.firing_interval();
+        [order.join("-"), format!("every {interval}°")]
+    });
+    let mut firing = Spec::new("FIRING ORDER", 14, firing);
+    if !firing.confirmed {
+        firing.lines = ["not confirmed".into(), "typical shown".into()];
+    }
+    let per_litre = engine
+        .ps_per_litre()
+        .map(|n| [format!("{n:.1} PS"), String::new()]);
+    [
+        Spec::new("POWER", 13, power),
+        Spec::new("TORQUE", 13, torque),
+        Spec::new("DISPLACEMENT", 13, displacement),
+        size,
+        firing,
+        Spec::new("PER LITRE", 9, per_litre),
     ]
 }
 
@@ -302,23 +330,21 @@ fn draw_specs(buf: &mut Buffer, area: Rect, app: &App) {
     let spread = (area.width - used) / (specs.len() as u16 - 1);
     let mut x = area.x;
     for spec in &specs {
+        let [value, detail] = &spec.lines;
+        let style = if spec.confirmed {
+            bold(CREAM)
+        } else {
+            on(MUTED)
+        };
         put(buf, x, area.y, spec.label, on(MUTED));
-        match &spec.lines {
-            Some([value, detail]) => {
-                put(buf, x, area.y + 1, value, bold(CREAM));
-                put(buf, x, area.y + 2, detail, on(MUTED));
-                if spec.label == "FIRING ORDER" {
-                    // Light up the cylinder that is firing now.
-                    let slot = app.sim.last_fired();
-                    let before: usize = value.split('-').take(slot).map(|n| n.len() + 1).sum();
-                    if let Some(cylinder) = value.split('-').nth(slot) {
-                        put(buf, x + before as u16, area.y + 1, cylinder, bold(RED));
-                    }
-                }
-            }
-            None => {
-                put(buf, x, area.y + 1, "not", on(MUTED));
-                put(buf, x, area.y + 2, "confirmed", on(MUTED));
+        put(buf, x, area.y + 1, value, style);
+        put(buf, x, area.y + 2, detail, on(MUTED));
+        if spec.label == "FIRING ORDER" && spec.confirmed {
+            // Light up the cylinder that is firing now.
+            let slot = app.sim.last_fired();
+            let before: usize = value.split('-').take(slot).map(|n| n.len() + 1).sum();
+            if let Some(cylinder) = value.split('-').nth(slot) {
+                put(buf, x + before as u16, area.y + 1, cylinder, bold(RED));
             }
         }
         x += spec.width + spread;
@@ -356,8 +382,15 @@ fn draw_keys(buf: &mut Buffer, mut x: u16, y: u16) {
 mod tests {
     use super::*;
 
+    /// The app with only the 2JZ-GTE.
     fn app() -> App {
-        App::new(crate::data::load().unwrap())
+        app_with("2JZ-GTE")
+    }
+
+    fn app_with(code: &str) -> App {
+        let mut engines = crate::data::load().unwrap();
+        engines.retain(|e| e.code == code);
+        App::new(engines)
     }
 
     fn render(app: &App, w: u16, h: u16) -> Buffer {
@@ -384,15 +417,65 @@ mod tests {
 
     #[test]
     fn every_line_is_exactly_as_wide_as_the_terminal() {
-        let mut a = app();
-        for (w, h) in [(80, 24), (81, 25), (100, 30), (200, 60)] {
-            for _ in 0..60 {
-                a.advance(0.05);
-                for line in lines(&render(&a, w, h)) {
-                    assert_eq!(width(&line), w, "{line}");
+        for engine in crate::data::load().unwrap() {
+            let mut a = App::new(vec![engine]);
+            for (w, h) in [(80, 24), (81, 25), (100, 30), (200, 60)] {
+                for _ in 0..12 {
+                    a.advance(0.05);
+                    for line in lines(&render(&a, w, h)) {
+                        assert_eq!(width(&line), w, "{line}");
+                    }
                 }
             }
         }
+    }
+
+    #[test]
+    fn every_engine_labels_all_its_cylinders_and_strokes() {
+        for engine in crate::data::load().unwrap() {
+            let mut a = App::new(vec![engine]);
+            let mut seen = String::new();
+            for _ in 0..400 {
+                a.advance(0.05);
+                seen.push_str(&lines(&render(&a, 80, 24))[4..14].join("\n"));
+            }
+            let code = &a.engine().code;
+            for n in 1..=a.engine().layout.cylinders() {
+                assert!(seen.contains(&format!(" {n} ")), "{code}: no number {n}");
+            }
+            for stroke in ["INT", "CMP|COMPRESS", "PWR|POWER", "EXH"] {
+                assert!(
+                    stroke.split('|').any(|s| seen.contains(s)),
+                    "{code}: no {stroke}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_unconfirmed_redline_never_shows_a_red_zone() {
+        let mut a = app_with("SR20DET");
+        a.sim.throttle(10_000.0);
+        for _ in 0..400 {
+            a.advance(0.025);
+        }
+        let buf = render(&a, 80, 24);
+        let text = lines(&buf).join("\n");
+        assert!(text.contains("redline not confirmed"));
+        assert!(text.contains("6,400 rpm"), "stops at the power peak");
+        let tachometer = 14;
+        for x in 19..80 {
+            let cell = &buf[(x, tachometer)];
+            assert_ne!(cell.fg, color(RED));
+            assert_ne!(cell.bg, color(theme::RED_TRACK));
+        }
+    }
+
+    #[test]
+    fn a_rotary_shows_rotors_instead_of_bore_and_stroke() {
+        let text = lines(&render(&app_with("13B-REW"), 80, 24)).join("\n");
+        assert!(text.contains("2 × 654 cc") && text.contains("every 180°"));
+        assert!(!text.contains("BORE"));
     }
 
     #[test]
@@ -441,7 +524,7 @@ mod tests {
                 assert!(width(&fact.text) <= MIN_WIDTH - 10, "{}", fact.text);
             }
             for spec in specs(&e) {
-                for line in spec.lines.iter().flatten() {
+                for line in &spec.lines {
                     assert!(width(line) <= spec.width, "{line}");
                 }
             }

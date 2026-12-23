@@ -1,0 +1,88 @@
+code = "4G63T"
+maker = "Mitsubishi"
+car = "Lancer Evolution IX GSR"
+description = "Iron-block 2.0 turbo four with a rally pedigree."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+[power]
+ps = 280
+rpm = 6500
+market = "Japan"
+year = 2005
+sources = ["catalogue", "wiki-evo"]
+
+[torque]
+nm = 400
+rpm = 3000
+market = "Japan"
+year = 2005
+sources = ["catalogue", "wiki-evo"]
+note = "The RS and GT are listed at 407 N·m."
+
+[displacement]
+cc = 1997
+market = "Japan"
+year = 2005
+sources = ["catalogue", "wiki-evo"]
+
+[bore_stroke]
+bore_mm = 85.0
+stroke_mm = 88.0
+market = "Japan"
+year = 2005
+sources = ["catalogue", "motorreviewer"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 2005
+sources = ["haltech", "motorreviewer"]
+
+[redline]
+rpm = 7000
+market = "Australia, USA"
+year = 2005
+sources = ["carsales", "supercars"]
+
+[fact]
+text = "Torque grew from 309 N·m in the first Evolution to 400 N·m here."
+sources = ["catalogue", "wiki-evo"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-LANCER/200503/10026561/"
+
+[[sources]]
+id = "wiki-evo"
+kind = "independent"
+name = "Wikipedia, Mitsubishi Lancer Evolution"
+url = "https://en.wikipedia.org/wiki/Mitsubishi_Lancer_Evolution"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Mitsubishi 4G63T"
+url = "https://www.motorreviewer.com/engine.php?engine_id=123"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, 4G63 engine"
+url = "https://support.haltech.com/portal/en/kb/articles/4g63-engine"
+
+[[sources]]
+id = "carsales"
+kind = "independent"
+name = "carsales, Lancer Evolution IX road test"
+url = "https://www.carsales.com.au/editorial/details/mitsubishi-lancer-evolution-ix-1207"
+
+[[sources]]
+id = "supercars"
+kind = "independent"
+name = "supercars.net, 2005 Evolution VIII MR"
+url = "https://www.supercars.net/blog/2005-mitsubishi-lancer-evolution-viii-mr/"

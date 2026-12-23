@@ -2,8 +2,8 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-use crate::data::Engine;
-use crate::sim::{DEFAULT_IDLE, DEFAULT_LIMIT, Sim};
+use crate::data::{Engine, Layout};
+use crate::sim::{DEFAULT_IDLE, DEFAULT_LIMIT, Kind, Sim};
 
 /// Change in rpm for one press of the up or down key.
 const THROTTLE_STEP: f64 = 200.0;
@@ -71,13 +71,22 @@ impl App {
     }
 }
 
+/// A new engine, idling. Without a confirmed redline it revs to its power peak.
 fn start(engine: &Engine) -> Sim {
+    let kind = match engine.layout {
+        Layout::Rotary { .. } => Kind::Rotary,
+        _ => Kind::Piston,
+    };
     let idle = engine.idle.as_ref().map_or(DEFAULT_IDLE, |f| f.value.rpm);
+    let limit = engine
+        .redline_rpm()
+        .or(engine.power.as_ref().map(|f| f.value.rpm))
+        .unwrap_or(DEFAULT_LIMIT);
     let order = match &engine.firing_order {
         Some(f) => f.value.order.clone(),
-        None => (1..=engine.layout.cylinders()).collect(),
+        None => engine.layout.typical_order(),
     };
-    Sim::new(idle, engine.redline_rpm().unwrap_or(DEFAULT_LIMIT), order)
+    Sim::new(kind, idle, limit, order)
 }
 
 #[cfg(test)]

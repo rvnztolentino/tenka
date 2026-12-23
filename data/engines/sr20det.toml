@@ -1,0 +1,85 @@
+code = "SR20DET"
+maker = "Nissan"
+car = "Silvia Spec-R (S15)"
+description = "Turbocharged 2.0 four for a light rear-drive coupe."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+# Redline left out: sources disagree. Motor Matchup says 7,200 rpm, Project JDM
+# 7,400 and Engine Tech Specs 7,500, and none of them is Nissan.
+
+[power]
+ps = 250
+rpm = 6400
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-silvia"]
+note = "Manual cars. The automatic is listed at 225 PS."
+
+[torque]
+nm = 275
+rpm = 4800
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-silvia"]
+
+[displacement]
+cc = 1998
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-sr"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 86.0
+market = "Japan"
+year = 2000
+sources = ["catalogue", "wiki-sr"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 2000
+sources = ["haltech", "rerev", "manual"]
+
+[fact]
+text = "Bore and stroke are both 86 mm, exactly the same as a 2JZ-GTE."
+sources = ["catalogue", "wiki-sr"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-NISSAN/car-SILVIA/200010/1505998/"
+
+[[sources]]
+id = "wiki-silvia"
+kind = "independent"
+name = "Wikipedia, Nissan Silvia"
+url = "https://en.wikipedia.org/wiki/Nissan_Silvia"
+
+[[sources]]
+id = "wiki-sr"
+kind = "independent"
+name = "Wikipedia, Nissan SR engine"
+url = "https://en.wikipedia.org/wiki/Nissan_SR_engine"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, SR20 engine"
+url = "https://support.haltech.com/portal/en/kb/articles/sr20-engine"
+
+[[sources]]
+id = "rerev"
+kind = "independent"
+name = "REREV, Nissan 2.0L firing order"
+url = "https://rerev.com/firing-orders/nissan/2-0l/"
+
+[[sources]]
+id = "manual"
+kind = "independent"
+name = "Nissan 200SX SE-R (SR20DE) factory manual (reprint)"
+url = "https://workshop-manuals.com/nissan/200sx_se-r/l4-1998cc_2.0l_dohc_mfi_(sr20de)/powertrain_management/tune-up_and_engine_performance_checks/firing_order/component_information/specifications/"

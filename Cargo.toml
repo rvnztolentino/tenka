@@ -17,3 +17,7 @@ toml = "1"
 lto = true
 codegen-units = 1
 strip = true
+
+# The tests draw thousands of frames.
+[profile.test]
+opt-level = 1
