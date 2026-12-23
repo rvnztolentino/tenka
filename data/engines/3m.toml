@@ -7,7 +7,9 @@ description = "Triple-carburettor 2.0 six from the 1967 supercar."
 kind = "inline"
 cylinders = 6
 
-# Firing order left out: no source for the 3M itself was found.
+# Why some figures are left out.
+[unconfirmed]
+firing_order = "No source for the 3M itself was found."
 
 [power]
 ps = 150

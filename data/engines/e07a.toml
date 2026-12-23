@@ -7,8 +7,10 @@ description = "Tiny mid-mounted three-cylinder that loves to rev."
 kind = "inline"
 cylinders = 3
 
-# Redline left out: sources say 8,000, 8,500 and 9,000 rpm.
-# Firing order left out: no source was found.
+# Why some figures are left out.
+[unconfirmed]
+redline = "Sources say 8,000, 8,500 and 9,000 rpm."
+firing_order = "No source was found."
 
 [power]
 ps = 64

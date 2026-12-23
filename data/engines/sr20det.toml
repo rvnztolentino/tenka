@@ -7,8 +7,9 @@ description = "Turbocharged 2.0 four for a light rear-drive coupe."
 kind = "inline"
 cylinders = 4
 
-# Redline left out: sources disagree. Motor Matchup says 7,200 rpm, Project JDM
-# 7,400 and Engine Tech Specs 7,500, and none of them is Nissan.
+# Why some figures are left out.
+[unconfirmed]
+redline = "Motor Matchup says 7,200 rpm, Project JDM 7,400 and Engine Tech Specs 7,500. None of them is Nissan."
 
 [power]
 ps = 250

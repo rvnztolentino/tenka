@@ -7,7 +7,9 @@ description = "Turbo 2.0 four from the rally Celica."
 kind = "inline"
 cylinders = 4
 
-# Redline left out: JDM Buy Sell says 7,000 rpm and Project JDM says 7,500.
+# Why some figures are left out.
+[unconfirmed]
+redline = "JDM Buy Sell says 7,000 rpm and Project JDM says 7,500."
 
 [power]
 ps = 255

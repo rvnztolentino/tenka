@@ -7,8 +7,10 @@ description = "Four-valve twin-cam six of the first GT-R."
 kind = "inline"
 cylinders = 6
 
-# Redline left out: only supercars.net gives one (7,500 rpm).
-# Firing order left out: no source for the S20 itself was found.
+# Why some figures are left out.
+[unconfirmed]
+redline = "Only supercars.net gives one, 7,500 rpm."
+firing_order = "No source for the S20 itself was found."
 
 [power]
 ps = 160

@@ -2,6 +2,8 @@
 
 use std::collections::HashSet;
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 
 use crate::sim::DEFAULT_LIMIT;
@@ -192,6 +194,9 @@ pub struct Engine {
     pub firing_order: Option<Figure<FiringOrder>>,
     pub redline: Option<Figure<Speed>>,
     pub idle: Option<Figure<Speed>>,
+    /// Why a figure is missing, for each one that could not be confirmed.
+    #[serde(default)]
+    pub unconfirmed: BTreeMap<String, String>,
     pub fact: Option<Fact>,
     pub sources: Vec<Source>,
 }
@@ -224,6 +229,19 @@ impl Engine {
     /// or by two independent ones, and the numbers agree with each other.
     pub fn check(&self) -> Result<(), String> {
         self.layout.check()?;
+        let is_rotary = matches!(self.layout, Layout::Rotary { .. });
+        for (name, is_missing) in [
+            ("power", self.power.is_none()),
+            ("torque", self.torque.is_none()),
+            ("displacement", self.displacement.is_none()),
+            ("bore_stroke", self.bore_stroke.is_none() && !is_rotary),
+            ("firing_order", self.firing_order.is_none()),
+            ("redline", self.redline.is_none()),
+        ] {
+            if is_missing != self.unconfirmed.contains_key(name) {
+                return Err(format!("{name} needs either a figure or a reason"));
+            }
+        }
         self.check_figure("power", &self.power)?;
         self.check_figure("torque", &self.torque)?;
         self.check_figure("displacement", &self.displacement)?;
@@ -338,7 +356,14 @@ mod tests {
         let mut e = engine();
         e.displacement = None;
         assert!(e.ps_per_litre().is_none());
-        assert!(e.check().is_ok());
+
+        // A gap has to be explained, and an explanation needs a gap.
+        assert!(e.check().is_err());
+        let reason = "sources disagree".to_owned();
+        e.unconfirmed.insert("displacement".into(), reason.clone());
+        assert_eq!(e.check(), Ok(()));
+        e.unconfirmed.insert("torque".into(), reason);
+        assert!(e.check().is_err());
     }
 
     #[test]

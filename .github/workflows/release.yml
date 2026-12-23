@@ -1,0 +1,81 @@
+# Pushing a tag such as v0.1.0 builds tenka for every system and puts the files
+# in a draft release. Nothing is public until the draft is published by hand.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-latest, name: macos-arm64 }
+          - { target: x86_64-apple-darwin, os: macos-latest, name: macos-x64 }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, name: linux-x64 }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-26.04-arm, name: linux-arm64 }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, name: windows-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      # Start-up code is built in, so Windows needs no extra downloads.
+      RUSTFLAGS: ${{ matrix.name == 'windows-x64' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: rustup toolchain install stable --profile minimal --target "$TARGET"
+      - run: cargo +stable test --locked
+      - run: cargo +stable build --locked --release --target "$TARGET"
+      - name: Pack
+        env:
+          NAME: tenka-${{ github.ref_name }}-${{ matrix.name }}
+        run: |
+          mkdir -p "dist/$NAME"
+          cp README.md LICENSE "dist/$NAME/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "../target/$TARGET/release/tenka.exe" "$NAME/"
+            7z a "$NAME.zip" "$NAME"
+          else
+            cp "../target/$TARGET/release/tenka" "$NAME/"
+            tar -czf "$NAME.tar.gz" "$NAME"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tenka-${{ matrix.name }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          pattern: tenka-*
+          merge-multiple: true
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum tenka-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes tenka-* SHA256SUMS

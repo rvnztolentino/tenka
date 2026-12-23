@@ -9,8 +9,9 @@ cylinders = 10
 angle = 72
 numbering = "alternate"
 
-# Firing order left out: the two descriptions found (a YouTube title and a note on
-# bank order) do not agree. The V10 is even-firing at 72 degrees.
+# Why some figures are left out.
+[unconfirmed]
+firing_order = "The two descriptions found do not agree: a YouTube title and a note on the order of the banks."
 
 [power]
 ps = 560
