@@ -1,0 +1,70 @@
+code = "1LR-GUE"
+maker = "Lexus"
+car = "LFA"
+description = "Even-firing 4.8 V10 developed with Yamaha."
+
+[layout]
+kind = "v"
+cylinders = 10
+angle = 72
+numbering = "alternate"
+
+# Firing order left out: the two descriptions found (a YouTube title and a note on
+# bank order) do not agree. The V10 is even-firing at 72 degrees.
+
+[power]
+ps = 560
+rpm = 8700
+market = "Japan"
+year = 2010
+sources = ["catalogue"]
+
+[torque]
+nm = 480
+rpm = 7000
+market = "Japan"
+year = 2010
+sources = ["catalogue"]
+note = "Conflict: Wikipedia puts the torque peak at 6,800 rpm."
+
+[displacement]
+cc = 4805
+market = "Japan"
+year = 2010
+sources = ["catalogue"]
+
+[bore_stroke]
+bore_mm = 88.0
+stroke_mm = 79.0
+market = "Japan"
+year = 2010
+sources = ["catalogue"]
+
+[redline]
+rpm = 9000
+market = "All"
+year = 2010
+sources = ["wiki-lfa", "drifted"]
+note = "The fuel cut is at 9,500 rpm."
+
+[fact]
+text = "Revs from idle to redline in 0.6 s, so it needed a digital tachometer."
+sources = ["wiki-lfa", "drifted"]
+
+[[sources]]
+id = "catalogue"
+kind = "manufacturer"
+name = "Toyota catalogue (toyota.jp)"
+url = "https://toyota.jp/ucar/catalog/brand-LEXUS/car-LFA/201012/10071060/"
+
+[[sources]]
+id = "wiki-lfa"
+kind = "independent"
+name = "Wikipedia, Lexus LFA"
+url = "https://en.wikipedia.org/wiki/Lexus_LFA"
+
+[[sources]]
+id = "drifted"
+kind = "independent"
+name = "Drifted, 1LR-GUE"
+url = "https://www.drifted.com/1lr-gue/"

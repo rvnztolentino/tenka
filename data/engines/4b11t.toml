@@ -1,0 +1,83 @@
+code = "4B11T"
+maker = "Mitsubishi"
+car = "Lancer Evolution X GSR"
+description = "Aluminium-block 2.0 turbo four of the last Evolution."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+[power]
+ps = 280
+rpm = 6500
+market = "Japan"
+year = 2007
+sources = ["catalogue", "wiki-4b1"]
+note = "300 PS from October 2008."
+
+[torque]
+nm = 422
+rpm = 3500
+market = "Japan"
+year = 2007
+sources = ["catalogue", "wiki-4b1"]
+
+[displacement]
+cc = 1998
+market = "Japan"
+year = 2007
+sources = ["catalogue", "wiki-4b1"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 86.0
+market = "Japan"
+year = 2007
+sources = ["catalogue", "wiki-4b1"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 2007
+sources = ["motorreviewer", "firing-wiki"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 2008
+sources = ["wiki-4b1", "autocar"]
+note = "The fuel cut is at 7,600 rpm."
+
+[fact]
+text = "Its aluminium block made it lighter than the 4G63T it replaced."
+sources = ["wiki-4b1", "motorreviewer"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-LANCER/200710/10043442/"
+
+[[sources]]
+id = "wiki-4b1"
+kind = "independent"
+name = "Wikipedia, Mitsubishi 4B1 engine"
+url = "https://en.wikipedia.org/wiki/Mitsubishi_4B1_engine"
+
+[[sources]]
+id = "firing-wiki"
+kind = "independent"
+name = "Wikipedia, Firing order (inline-fours)"
+url = "https://en.wikipedia.org/wiki/Firing_order"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Mitsubishi 4B11T"
+url = "https://www.motorreviewer.com/engine.php?engine_id=124"
+
+[[sources]]
+id = "autocar"
+kind = "independent"
+name = "Auto Car, 2008 Mitsubishi Lancer Evolution"
+url = "https://new-auto-car-collection.blogspot.com/2011/06/auto-car-2008-mitsubishi-lancer.html"

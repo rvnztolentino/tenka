@@ -1,0 +1,91 @@
+code = "VR38DETT"
+maker = "Nissan"
+car = "GT-R (R35)"
+description = "Twin-turbo 3.8 V6 driving all four wheels."
+
+[layout]
+kind = "v"
+cylinders = 6
+angle = 60
+numbering = "alternate"
+
+[power]
+ps = 480
+rpm = 6400
+market = "Japan"
+year = 2007
+sources = ["nissan"]
+
+[torque]
+nm = 588
+rpm = 3200
+market = "Japan"
+year = 2007
+sources = ["nissan"]
+note = "Holds this torque up to 5,200 rpm."
+
+[displacement]
+cc = 3799
+market = "Japan"
+year = 2007
+sources = ["nissan"]
+
+[bore_stroke]
+bore_mm = 95.5
+stroke_mm = 88.4
+market = "Japan"
+year = 2007
+sources = ["catalogue", "motorreviewer"]
+
+[firing_order]
+order = [1, 2, 3, 4, 5, 6]
+market = "All"
+year = 2007
+sources = ["motorreviewer", "rerev"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 2007
+sources = ["wiki-gtr", "dsport"]
+note = "Raised to 7,100 rpm for the 2016 update."
+
+[fact]
+text = "Grew from 480 PS in 2007 to 570 PS in the 2016 update."
+sources = ["catalogue", "wiki-gtr"]
+
+[[sources]]
+id = "nissan"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 418"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/418_nissan_gt-r.html"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-NISSAN/car-GTR/200712/10043801/"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Nissan VR38DETT"
+url = "https://www.motorreviewer.com/engine.php?engine_id=62"
+
+[[sources]]
+id = "rerev"
+kind = "independent"
+name = "REREV, Nissan 3.8L firing order"
+url = "https://rerev.com/firing-orders/nissan/3-8l/"
+
+[[sources]]
+id = "wiki-gtr"
+kind = "independent"
+name = "Wikipedia, Nissan GT-R"
+url = "https://en.wikipedia.org/wiki/Nissan_GT-R"
+
+[[sources]]
+id = "dsport"
+kind = "independent"
+name = "DSPORT, 2010 GT-R spec sheet"
+url = "https://dsportmag.com/the-cars/features/a-street-car-named-desire-chris-phans-2010-nissan-gt-r-is-built-from-the-outside-in/2"

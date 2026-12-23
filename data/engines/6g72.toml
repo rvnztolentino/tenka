@@ -1,0 +1,91 @@
+code = "6G72"
+maker = "Mitsubishi"
+car = "GTO Twin Turbo"
+description = "Twin-turbo 3.0 V6 in a four-wheel-drive grand tourer."
+
+[layout]
+kind = "v"
+cylinders = 6
+angle = 60
+numbering = "alternate"
+
+[power]
+ps = 280
+rpm = 6000
+market = "Japan"
+year = 1993
+sources = ["catalogue", "wiki-gto"]
+
+[torque]
+nm = 426.6
+rpm = 2500
+market = "Japan"
+year = 1993
+sources = ["catalogue", "wiki-gto"]
+note = "416.8 N·m before the 1993 update."
+
+[displacement]
+cc = 2972
+market = "Japan"
+year = 1993
+sources = ["catalogue", "wiki-6g7"]
+
+[bore_stroke]
+bore_mm = 91.1
+stroke_mm = 76.0
+market = "Japan"
+year = 1993
+sources = ["catalogue", "wiki-6g7"]
+
+[firing_order]
+order = [1, 2, 3, 4, 5, 6]
+market = "All"
+year = 1993
+sources = ["motorreviewer", "wiki-6g7"]
+
+[redline]
+rpm = 7000
+market = "USA"
+year = 1993
+sources = ["specs3000gt", "souls"]
+note = "Conflict: one owner on GTPlanet reads 6,500 rpm on the tachometer."
+
+[fact]
+text = "In 1993 torque rose by 10 N·m, but the power figure stayed at 280 PS."
+sources = ["catalogue", "wiki-gto"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-MITSUBISHI/car-GTO/199308/4004168/"
+
+[[sources]]
+id = "wiki-gto"
+kind = "independent"
+name = "Wikipedia, Mitsubishi GTO"
+url = "https://en.wikipedia.org/wiki/Mitsubishi_GTO"
+
+[[sources]]
+id = "wiki-6g7"
+kind = "independent"
+name = "Wikipedia, Mitsubishi 6G7 engine"
+url = "https://en.wikipedia.org/wiki/Mitsubishi_6G7_engine"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Mitsubishi 6G72"
+url = "https://www.motorreviewer.com/engine.php?engine_id=204"
+
+[[sources]]
+id = "specs3000gt"
+kind = "independent"
+name = "3000GT owner site, GTO and 3000GT specifications"
+url = "https://vshod7.wixsite.com/mitsubishi-3000gt/specs"
+
+[[sources]]
+id = "souls"
+kind = "independent"
+name = "Machines With Souls, 3000GT VR-4 review"
+url = "https://machineswithsouls.com/mitsubishi-3000gt-review/"

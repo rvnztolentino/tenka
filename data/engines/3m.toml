@@ -1,0 +1,85 @@
+code = "3M"
+maker = "Toyota"
+car = "2000GT (MF10)"
+description = "Triple-carburettor 2.0 six from the 1967 supercar."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+# Firing order left out: no source for the 3M itself was found.
+
+[power]
+ps = 150
+rpm = 6600
+market = "Japan"
+year = 1967
+sources = ["motorfan", "nostalgia", "wiki-2000gt"]
+
+[torque]
+nm = 175
+rpm = 5000
+market = "Japan"
+year = 1967
+sources = ["motorfan", "wiki-2000gt"]
+note = "Motor Fan gives 18.0 kgm (176.5 N·m)."
+
+[displacement]
+cc = 1988
+market = "Japan"
+year = 1967
+sources = ["nostalgia", "wiki-m"]
+
+[bore_stroke]
+bore_mm = 75.0
+stroke_mm = 75.0
+market = "Japan"
+year = 1967
+sources = ["nostalgia", "wiki-m"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 1967
+sources = ["motorfan-3m", "evo"]
+note = "Conflict: AutoZine says 7,500 rpm."
+
+[fact]
+text = "Yamaha designed its twin-cam head, set on a Toyota Crown engine block."
+sources = ["motorfan-3m", "wiki-m"]
+
+[[sources]]
+id = "motorfan"
+kind = "independent"
+name = "Motor Fan archive, Toyota 2000GT"
+url = "https://car.motor-fan.jp/article/10019557"
+
+[[sources]]
+id = "motorfan-3m"
+kind = "independent"
+name = "Motor Fan, the 3M engine"
+url = "https://motor-fan.jp/article/113788/"
+
+[[sources]]
+id = "wiki-2000gt"
+kind = "independent"
+name = "Wikipedia, Toyota 2000GT"
+url = "https://en.wikipedia.org/wiki/Toyota_2000GT"
+
+[[sources]]
+id = "wiki-m"
+kind = "independent"
+name = "Wikipedia, Toyota M engine"
+url = "https://en.wikipedia.org/wiki/Toyota_M_engine"
+
+[[sources]]
+id = "nostalgia"
+kind = "independent"
+name = "Supercar Nostalgia, Toyota 2000GT"
+url = "https://supercarnostalgia.com/blog/toyota-2000-gt"
+
+[[sources]]
+id = "evo"
+kind = "independent"
+name = "evo, Toyota 2000GT"
+url = "https://www.evo.co.uk/toyota/2000gt"

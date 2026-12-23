@@ -13,7 +13,9 @@ macro_rules! engine_files {
 }
 
 const FILES: &[(&str, &str)] = engine_files![
-    "13b-rew", "2jz-gte", "4g63t", "b16b", "ej207", "f20c", "rb26dett", "sr20det",
+    "13b-rew", "1jz-gte", "1lr-gue", "20b-rew", "2jz-gte", "3m", "3s-gte", "4a-ge", "4b11t",
+    "4g63t", "6g72", "b16b", "b18c", "c30a", "e07a", "eg33", "ej207", "f20c", "k20a", "rb25det",
+    "rb26dett", "s20", "sr20det", "vg30dett", "vr38dett",
 ];
 
 /// A published figure together with where, when and by whom it was published.
@@ -73,16 +75,40 @@ pub struct Fact {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Layout {
-    Inline { cylinders: u8 },
-    Boxer { cylinders: u8 },
-    Rotary { rotors: u8 },
+    Inline {
+        cylinders: u8,
+    },
+    Boxer {
+        cylinders: u8,
+    },
+    Rotary {
+        rotors: u8,
+    },
+    V {
+        cylinders: u8,
+        /// Degrees between the two banks. Only used to draw the engine.
+        angle: u8,
+        numbering: Numbering,
+    },
+}
+
+/// How the cylinders of a V engine are numbered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Numbering {
+    /// From side to side: 1 faces 2, and 3 faces 4.
+    Alternate,
+    /// One bank first, then the other: in a V6, 1 faces 4.
+    Bank,
 }
 
 impl Layout {
     /// Number of cylinders, or of rotors in a rotary.
     pub fn cylinders(self) -> u8 {
         match self {
-            Layout::Inline { cylinders } | Layout::Boxer { cylinders } => cylinders,
+            Layout::Inline { cylinders }
+            | Layout::Boxer { cylinders }
+            | Layout::V { cylinders, .. } => cylinders,
             Layout::Rotary { rotors } => rotors,
         }
     }
@@ -92,6 +118,7 @@ impl Layout {
             Layout::Inline { cylinders } => format!("inline-{cylinders}"),
             Layout::Boxer { cylinders } => format!("flat-{cylinders}"),
             Layout::Rotary { rotors } => format!("{rotors}-rotor"),
+            Layout::V { cylinders, .. } => format!("V{cylinders}"),
         }
     }
 
@@ -112,6 +139,7 @@ impl Layout {
             Layout::Inline { cylinders: 6 } => vec![1, 5, 3, 6, 2, 4],
             Layout::Boxer { cylinders: 4 } => vec![1, 3, 2, 4],
             Layout::Boxer { cylinders: 6 } => vec![1, 6, 3, 2, 5, 4],
+            Layout::V { cylinders: 10, .. } => vec![1, 2, 9, 10, 3, 4, 5, 6, 7, 8],
             _ => (1..=self.cylinders()).collect(),
         }
     }
@@ -121,6 +149,9 @@ impl Layout {
             Layout::Inline { cylinders } => (2..=6).contains(&cylinders),
             Layout::Boxer { cylinders } => matches!(cylinders, 2 | 4 | 6),
             Layout::Rotary { rotors } => (1..=4).contains(&rotors),
+            Layout::V {
+                cylinders, angle, ..
+            } => matches!(cylinders, 6 | 8 | 10) && (45..=120).contains(&angle),
         };
         if supported {
             Ok(())

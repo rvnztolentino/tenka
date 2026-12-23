@@ -1,0 +1,93 @@
+code = "20B-REW"
+maker = "Mazda"
+car = "Eunos Cosmo Type S"
+description = "Three-rotor twin-turbo engine for a luxury coupe."
+
+[layout]
+kind = "rotary"
+rotors = 3
+
+[power]
+ps = 280
+rpm = 6500
+market = "Japan"
+year = 1991
+sources = ["bestcar", "autodata"]
+
+[torque]
+nm = 402
+rpm = 3000
+market = "Japan"
+year = 1991
+sources = ["bestcar", "autodata"]
+note = "Conflict: Project JDM gives 407 N·m."
+
+[displacement]
+cc = 1962
+market = "Japan"
+year = 1991
+sources = ["bestcar", "drifted"]
+
+[firing_order]
+order = [1, 2, 3]
+market = "All"
+year = 1991
+sources = ["haltech", "fueltech"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 1991
+sources = ["drifted", "projectjdm"]
+
+[fact]
+text = "The only three-rotor engine Mazda ever sold in a road car."
+sources = ["jalopnik", "wiki-cosmo"]
+
+[[sources]]
+id = "bestcar"
+kind = "independent"
+name = "Best Car, Eunos Cosmo used-car guide"
+url = "https://bestcarweb.jp/usedcar/255888"
+
+[[sources]]
+id = "autodata"
+kind = "independent"
+name = "auto-data.net, Mazda Cosmo 20B-REW"
+url = "https://auto-data.net/en/mazda-cosmo-jc-2.0-20b-rew-280hp-11250"
+
+[[sources]]
+id = "drifted"
+kind = "independent"
+name = "Drifted, 20B engine guide"
+url = "https://www.drifted.com/20b-engine/"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, Rotary engine"
+url = "https://support.haltech.com/portal/en/kb/articles/tuning-rotary-engines"
+
+[[sources]]
+id = "fueltech"
+kind = "independent"
+name = "FuelTech, rotary engine setup guide"
+url = "https://cdn.shopify.com/s/files/1/0013/0698/4500/files/How_to_Setup_Rotary_Engine_with_FuelTech_ECU_ENG-0.pdf"
+
+[[sources]]
+id = "projectjdm"
+kind = "independent"
+name = "Project JDM, 20B-REW"
+url = "https://projectjdm.org/blog/engine-20b-rew-deep-dive"
+
+[[sources]]
+id = "jalopnik"
+kind = "independent"
+name = "Jalopnik, why Mazda built the 20B"
+url = "https://jalopnik.com/2070727/why-mazda-built-three-rotor-20b-engine/"
+
+[[sources]]
+id = "wiki-cosmo"
+kind = "independent"
+name = "Wikipedia, Eunos Cosmo"
+url = "https://en.wikipedia.org/wiki/Eunos_Cosmo"

@@ -1,0 +1,101 @@
+code = "VG30DETT"
+maker = "Nissan"
+car = "Fairlady Z 300ZX (Z32)"
+description = "Twin-turbo 3.0 V6 squeezed under a low bonnet."
+
+[layout]
+kind = "v"
+cylinders = 6
+angle = 60
+numbering = "alternate"
+
+[power]
+ps = 280
+rpm = 6400
+market = "Japan"
+year = 1989
+sources = ["nissan"]
+
+[torque]
+nm = 388
+rpm = 3600
+market = "Japan"
+year = 1989
+sources = ["nissan"]
+
+[displacement]
+cc = 2960
+market = "Japan"
+year = 1989
+sources = ["nissan"]
+
+[bore_stroke]
+bore_mm = 87.0
+stroke_mm = 83.0
+market = "Japan"
+year = 1989
+sources = ["catalogue", "wiki-vg"]
+
+[firing_order]
+order = [1, 2, 3, 4, 5, 6]
+market = "USA"
+year = 1993
+sources = ["manual", "enginespecs"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 1990
+sources = ["motrs", "projectjdm", "carspot"]
+
+[fact]
+text = "The same car was also sold without turbos, using the VG30DE engine."
+sources = ["nissan"]
+
+[[sources]]
+id = "nissan"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 402"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/402_fairladyz_2by2_300zx_twin-turbo.html"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-NISSAN/car-FAIRLADY_Z/198907/1501071/"
+
+[[sources]]
+id = "wiki-vg"
+kind = "independent"
+name = "Wikipedia, Nissan VG engine"
+url = "https://en.wikipedia.org/wiki/Nissan_VG_engine"
+
+[[sources]]
+id = "manual"
+kind = "manufacturer"
+name = "Nissan 300ZX 1993 factory manual (reprint)"
+url = "https://workshop-manuals.com/nissan/300zx/v6-2960cc_dohc_turbo_(vg30dett)/powertrain_management/tune-up_and_engine_performance_checks/firing_order/component_information/specifications/"
+
+[[sources]]
+id = "enginespecs"
+kind = "independent"
+name = "Engine-Specs.net, VG30DETT"
+url = "https://www.engine-specs.net/nissan/vg30dett.html"
+
+[[sources]]
+id = "motrs"
+kind = "independent"
+name = "MOTRS, 300ZX (Z32) specifications"
+url = "https://motrs.au/nissan/300zx-z32/specs/"
+
+[[sources]]
+id = "projectjdm"
+kind = "independent"
+name = "Project JDM, VG30DETT"
+url = "https://projectjdm.org/performance-parts/engine-vg30dett-deep-dive"
+
+[[sources]]
+id = "carspot"
+kind = "independent"
+name = "CarSpot, 300ZX Z32"
+url = "https://carspotapp.com/cars/nissan/300zx-z32/"

@@ -1,0 +1,49 @@
+code = "E07A"
+maker = "Honda"
+car = "Beat (PP1)"
+description = "Tiny mid-mounted three-cylinder that loves to rev."
+
+[layout]
+kind = "inline"
+cylinders = 3
+
+# Redline left out: sources say 8,000, 8,500 and 9,000 rpm.
+# Firing order left out: no source was found.
+
+[power]
+ps = 64
+rpm = 8100
+market = "Japan"
+year = 1991
+sources = ["honda"]
+
+[torque]
+nm = 59.8
+rpm = 7000
+market = "Japan"
+year = 1991
+sources = ["honda"]
+note = "Honda gives 6.1 kgm, converted here."
+
+[displacement]
+cc = 656
+market = "Japan"
+year = 1991
+sources = ["honda"]
+
+[bore_stroke]
+bore_mm = 66.0
+stroke_mm = 64.0
+market = "Japan"
+year = 1991
+sources = ["honda"]
+
+[fact]
+text = "Honda got 64 PS out of 656 cc without fitting a turbo."
+sources = ["honda"]
+
+[[sources]]
+id = "honda"
+kind = "manufacturer"
+name = "Honda press release, Beat (May 1991)"
+url = "https://www.honda.co.jp/news/1991/4910515.html"

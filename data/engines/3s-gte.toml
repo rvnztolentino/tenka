@@ -1,0 +1,65 @@
+code = "3S-GTE"
+maker = "Toyota"
+car = "Celica GT-Four (ST205)"
+description = "Turbo 2.0 four from the rally Celica."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+# Redline left out: JDM Buy Sell says 7,000 rpm and Project JDM says 7,500.
+
+[power]
+ps = 255
+rpm = 6000
+market = "Japan"
+year = 1994
+sources = ["catalogue"]
+
+[torque]
+nm = 304
+rpm = 4000
+market = "Japan"
+year = 1994
+sources = ["catalogue"]
+
+[displacement]
+cc = 1998
+market = "Japan"
+year = 1994
+sources = ["catalogue"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 86.0
+market = "Japan"
+year = 1994
+sources = ["catalogue"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 1994
+sources = ["motorreviewer", "wiki-s"]
+
+[fact]
+text = "The same engine in the MR2 was rated 10 PS lower, at 245 PS."
+sources = ["catalogue", "wiki-s"]
+
+[[sources]]
+id = "catalogue"
+kind = "manufacturer"
+name = "Toyota catalogue (toyota.jp)"
+url = "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CELICA/199402/1002193/"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Toyota 3S-GTE"
+url = "https://www.motorreviewer.com/engine.php?engine_id=152"
+
+[[sources]]
+id = "wiki-s"
+kind = "independent"
+name = "Wikipedia, Toyota S engine"
+url = "https://en.wikipedia.org/wiki/Toyota_S_engine"

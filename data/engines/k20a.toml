@@ -1,0 +1,83 @@
+code = "K20A"
+maker = "Honda"
+car = "Integra Type R (DC5)"
+description = "2.0 i-VTEC four that replaced the B series."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+[power]
+ps = 220
+rpm = 8000
+market = "Japan"
+year = 2001
+sources = ["catalogue", "wiki-k"]
+
+[torque]
+nm = 206
+rpm = 7000
+market = "Japan"
+year = 2001
+sources = ["catalogue", "wiki-k"]
+
+[displacement]
+cc = 1998
+market = "Japan"
+year = 2001
+sources = ["catalogue", "wiki-k"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 86.0
+market = "Japan"
+year = 2001
+sources = ["catalogue", "wiki-k"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 2001
+sources = ["haltech", "rerev"]
+note = "Conflict: MotorReviewer prints 1-3-2-4."
+
+[redline]
+rpm = 8400
+market = "Japan"
+year = 2001
+sources = ["wiki-k", "jalopnik"]
+note = "The fuel cut is at 8,600 rpm."
+
+[fact]
+text = "Redlines at 8,400 rpm. The fuel is cut just above that, at 8,600."
+sources = ["wiki-k", "jalopnik"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-HONDA/car-INTEGRA/200107/2003368/"
+
+[[sources]]
+id = "wiki-k"
+kind = "independent"
+name = "Wikipedia, Honda K engine"
+url = "https://en.wikipedia.org/wiki/Honda_K_engine"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, Honda K series engine"
+url = "https://support.haltech.com/portal/en/kb/articles/thomas-te"
+
+[[sources]]
+id = "rerev"
+kind = "independent"
+name = "REREV, Honda K20A firing order"
+url = "https://rerev.com/firing-orders/honda/2-0l-i-vtec/"
+
+[[sources]]
+id = "jalopnik"
+kind = "independent"
+name = "Jalopnik, highest-revving four-cylinders"
+url = "https://jalopnik.com/2348520/highest-revving-4-cylinder-engines-production-cars"

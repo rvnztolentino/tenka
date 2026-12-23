@@ -1,0 +1,77 @@
+code = "B18C"
+maker = "Honda"
+car = "Integra Type R (DC2)"
+description = "Long-stroke 1.8 VTEC four that still revs past 8,000."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+[power]
+ps = 200
+rpm = 8000
+market = "Japan"
+year = 1995
+sources = ["honda"]
+
+[torque]
+nm = 181.4
+rpm = 7500
+market = "Japan"
+year = 1995
+sources = ["honda"]
+note = "Honda gives 18.5 kgm, converted here. The 1998 version is listed at 186 N·m at 6,200 rpm."
+
+[displacement]
+cc = 1797
+market = "Japan"
+year = 1995
+sources = ["honda"]
+
+[bore_stroke]
+bore_mm = 81.0
+stroke_mm = 87.2
+market = "Japan"
+year = 1995
+sources = ["honda"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 1995
+sources = ["haltech", "carscounsel"]
+
+[redline]
+rpm = 8400
+market = "Japan"
+year = 1995
+sources = ["honda-tech"]
+note = "Honda's maximum allowed engine speed."
+
+[fact]
+text = "Honda developed about 60 parts for the Type R version alone."
+sources = ["honda-tech"]
+
+[[sources]]
+id = "honda"
+kind = "manufacturer"
+name = "Honda VTEC history, B18C"
+url = "https://www.honda.co.jp/sportscar/vtec_history/B18C/"
+
+[[sources]]
+id = "honda-tech"
+kind = "manufacturer"
+name = "Honda engine technology, B18C Type R"
+url = "https://global.honda/jp/tech/engine/car/B18C_integratyper_vtec/"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, Honda B series engine"
+url = "https://support.haltech.com/portal/en/kb/articles/b-series"
+
+[[sources]]
+id = "carscounsel"
+kind = "independent"
+name = "Cars Counsel, B series firing order"
+url = "https://carscounsel.com/b-series-firing-order/"

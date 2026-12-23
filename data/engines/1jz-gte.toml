@@ -1,0 +1,100 @@
+code = "1JZ-GTE"
+maker = "Toyota"
+car = "Chaser Tourer V (JZX100)"
+description = "Single-turbo 2.5 straight-six, little brother of the 2JZ."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+[power]
+ps = 280
+rpm = 6200
+market = "Japan"
+year = 1996
+sources = ["catalogue"]
+
+[torque]
+nm = 378
+rpm = 2400
+market = "Japan"
+year = 1996
+sources = ["catalogue"]
+note = "The earlier twin-turbo version is listed at 363 N·m at 4,800 rpm."
+
+[displacement]
+cc = 2491
+market = "Japan"
+year = 1996
+sources = ["catalogue"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 71.5
+market = "Japan"
+year = 1996
+sources = ["catalogue"]
+
+[firing_order]
+order = [1, 5, 3, 6, 2, 4]
+market = "All"
+year = 1996
+sources = ["motorreviewer", "goleby", "enginespecs"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 1996
+sources = ["drivermotorsports", "projectjdm", "8020"]
+
+[fact]
+text = "In 1996 it swapped two small turbos for one and gained 15 N·m."
+sources = ["catalogue", "wiki-jz"]
+
+[[sources]]
+id = "catalogue"
+kind = "manufacturer"
+name = "Toyota catalogue (toyota.jp)"
+url = "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-CHASER/199609/1001341/"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Toyota 1JZ"
+url = "https://www.motorreviewer.com/engine.php?engine_id=148"
+
+[[sources]]
+id = "goleby"
+kind = "independent"
+name = "Goleby's Parts, Haltech 1JZ/2JZ technical information"
+url = "https://golebysparts.au/blogs/technical/haltech-1jz-2jz-technical-information"
+
+[[sources]]
+id = "enginespecs"
+kind = "independent"
+name = "Engine-Specs.net, 1JZ-GTE"
+url = "https://www.engine-specs.net/toyota/1jz-gte.html"
+
+[[sources]]
+id = "drivermotorsports"
+kind = "independent"
+name = "Driver Motorsports, Chaser JZX100 guide"
+url = "https://www.drivermotorsports.com/toyota-chaser-tourer-v-jzx100-for-sale-specs-guide"
+
+[[sources]]
+id = "projectjdm"
+kind = "independent"
+name = "Project JDM, 1JZ-GTE"
+url = "https://projectjdm.org/blog/engine-1jz-gte-deep-dive"
+
+[[sources]]
+id = "8020"
+kind = "independent"
+name = "8020 Automotive, 1JZ-GTE guide"
+url = "https://8020automotive.com/toyota-1jz-gte-engine-complete-guide/"
+
+[[sources]]
+id = "wiki-jz"
+kind = "independent"
+name = "Wikipedia, Toyota JZ engine"
+url = "https://en.wikipedia.org/wiki/Toyota_JZ_engine"

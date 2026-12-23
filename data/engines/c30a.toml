@@ -1,0 +1,80 @@
+code = "C30A"
+maker = "Honda"
+car = "NSX (NA1)"
+description = "Mid-mounted 3.0 VTEC V6 with titanium connecting rods."
+
+[layout]
+kind = "v"
+cylinders = 6
+angle = 90
+numbering = "bank"
+
+[power]
+ps = 280
+rpm = 7300
+market = "Japan"
+year = 1990
+sources = ["honda"]
+note = "Manual cars. The automatic made 265 PS at 6,800 rpm."
+
+[torque]
+nm = 294.2
+rpm = 5400
+market = "Japan"
+year = 1990
+sources = ["honda"]
+note = "Honda gives 30.0 kgm, converted here."
+
+[displacement]
+cc = 2977
+market = "Japan"
+year = 1990
+sources = ["catalogue", "wiki-c"]
+
+[bore_stroke]
+bore_mm = 90.0
+stroke_mm = 78.0
+market = "Japan"
+year = 1990
+sources = ["catalogue", "wiki-c"]
+
+[firing_order]
+order = [1, 4, 2, 5, 3, 6]
+market = "USA"
+year = 1991
+sources = ["manual"]
+
+[redline]
+rpm = 8000
+market = "Japan"
+year = 1990
+sources = ["honda"]
+note = "Manual cars. The automatic's red zone starts at 7,500 rpm."
+
+[fact]
+text = "First mass-produced car engine with titanium connecting rods."
+sources = ["honda", "wiki-c"]
+
+[[sources]]
+id = "honda"
+kind = "manufacturer"
+name = "Honda engine technology, C30A"
+url = "https://global.honda/jp/tech/engine/car/C30A_NSX_vtec_DOHC/"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-HONDA/car-NSX/199009/2002128/"
+
+[[sources]]
+id = "wiki-c"
+kind = "independent"
+name = "Wikipedia, Honda C engine"
+url = "https://en.wikipedia.org/wiki/Honda_C_engine"
+
+[[sources]]
+id = "manual"
+kind = "manufacturer"
+name = "Acura NSX 1991 factory manual (reprint)"
+url = "https://workshop-manuals.com/acura/nsx/v6-3.0l_dohc/powertrain_management/tune-up_and_engine_performance_checks/firing_order/component_information/specifications/"

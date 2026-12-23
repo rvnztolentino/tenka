@@ -1,0 +1,60 @@
+code = "S20"
+maker = "Nissan"
+car = "Skyline 2000GT-R (KPGC10)"
+description = "Four-valve twin-cam six of the first GT-R."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+# Redline left out: only supercars.net gives one (7,500 rpm).
+# Firing order left out: no source for the S20 itself was found.
+
+[power]
+ps = 160
+rpm = 7000
+market = "Japan"
+year = 1971
+sources = ["nissan"]
+
+[torque]
+nm = 177
+rpm = 5600
+market = "Japan"
+year = 1971
+sources = ["nissan"]
+
+[displacement]
+cc = 1989
+market = "Japan"
+year = 1971
+sources = ["nissan"]
+
+[bore_stroke]
+bore_mm = 82.0
+stroke_mm = 62.8
+market = "Japan"
+year = 1971
+sources = ["wiki-s20", "encycarpedia"]
+
+[fact]
+text = "Took the GT-R to 50 touring car wins in under three years."
+sources = ["nissan"]
+
+[[sources]]
+id = "nissan"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 067"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/067_skyline_2000gt-r.html"
+
+[[sources]]
+id = "wiki-s20"
+kind = "independent"
+name = "Wikipedia, Nissan S20 engine"
+url = "https://en.wikipedia.org/wiki/Nissan_S20_engine"
+
+[[sources]]
+id = "encycarpedia"
+kind = "independent"
+name = "Encycarpedia, 1970 Skyline 2000GT-R"
+url = "https://www.encycarpedia.com/nissan/70-skyline-hardtop-2000gt-r-hakosuka-coupe"

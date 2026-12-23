@@ -1,0 +1,101 @@
+code = "RB25DET"
+maker = "Nissan"
+car = "Skyline 25GT Turbo (ER34)"
+description = "Single-turbo 2.5 straight-six, the everyday RB."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+[power]
+ps = 280
+rpm = 6400
+market = "Japan"
+year = 1998
+sources = ["nissan"]
+
+[torque]
+nm = 343
+rpm = 3200
+market = "Japan"
+year = 1998
+sources = ["nissan", "catalogue"]
+note = "Nissan's page has a typing error (43 N·m), but its 35.0 kgm equals 343 N·m."
+
+[displacement]
+cc = 2498
+market = "Japan"
+year = 1998
+sources = ["nissan"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 71.7
+market = "Japan"
+year = 1998
+sources = ["catalogue", "wiki-rb"]
+
+[firing_order]
+order = [1, 5, 3, 6, 2, 4]
+market = "All"
+year = 1998
+sources = ["haltech", "carscounsel"]
+
+[redline]
+rpm = 7000
+market = "Not stated"
+year = 1995
+sources = ["torquecars", "sau"]
+note = "Both describe the earlier R33 version. Owners report rev limits from 6,900 to 7,500 rpm."
+
+[fact]
+text = "Nissan gave it the same 280 PS rating as the GT-R's bigger RB26DETT."
+sources = ["nissan", "nissan-gtr"]
+
+[[sources]]
+id = "nissan"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 492"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/492_skyline_25gt_turbo.html"
+
+[[sources]]
+id = "nissan-gtr"
+kind = "manufacturer"
+name = "Nissan Heritage Collection, No. 280"
+url = "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html"
+
+[[sources]]
+id = "wiki-rb"
+kind = "independent"
+name = "Wikipedia, Nissan RB engine"
+url = "https://en.wikipedia.org/wiki/Nissan_RB_engine"
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-NISSAN/car-SKYLINE/199805/1501407/"
+
+[[sources]]
+id = "haltech"
+kind = "independent"
+name = "Haltech, RB20/25/26 engine"
+url = "https://support.haltech.com/portal/en/kb/articles/rb-engine"
+
+[[sources]]
+id = "carscounsel"
+kind = "independent"
+name = "Cars Counsel, RB26 firing order"
+url = "https://carscounsel.com/rb26-firing-order/"
+
+[[sources]]
+id = "torquecars"
+kind = "independent"
+name = "TorqueCars, RB25 guide"
+url = "https://www.torquecars.com/nissan/rb25-tuning.php"
+
+[[sources]]
+id = "sau"
+kind = "independent"
+name = "SAU Community, R33 rev limit thread"
+url = "https://www.sau.com.au/forums/topic/189659-stock-rev-limit-on-r33-rb25det/"

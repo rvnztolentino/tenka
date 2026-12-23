@@ -1,0 +1,89 @@
+code = "EG33"
+maker = "Subaru"
+car = "Alcyone SVX"
+description = "Smooth 3.3 flat-six for a glass-canopy coupe."
+
+[layout]
+kind = "boxer"
+cylinders = 6
+
+[power]
+ps = 240
+rpm = 6000
+market = "Japan"
+year = 1991
+sources = ["catalogue", "legacypic"]
+
+[torque]
+nm = 308.9
+rpm = 4800
+market = "Japan"
+year = 1991
+sources = ["catalogue", "legacypic"]
+note = "Conflict: Wikipedia puts the torque peak at 4,000 rpm."
+
+[displacement]
+cc = 3318
+market = "Japan"
+year = 1991
+sources = ["catalogue", "wiki-six"]
+
+[bore_stroke]
+bore_mm = 96.9
+stroke_mm = 75.0
+market = "Japan"
+year = 1991
+sources = ["catalogue", "wiki-six"]
+
+[firing_order]
+order = [1, 6, 3, 2, 5, 4]
+market = "USA"
+year = 1992
+sources = ["manual"]
+
+[redline]
+rpm = 6500
+market = "Not stated"
+year = 1992
+sources = ["enginetechspecs", "svxnet"]
+note = "Conflict: one owner on Grassroots Motorsports says 7,000 rpm."
+
+[fact]
+text = "Its 96.9 mm bore is the widest of the 25 engines in this program."
+sources = ["catalogue", "wiki-six"]
+
+[[sources]]
+id = "catalogue"
+kind = "independent"
+name = "toyota.jp used-car catalogue"
+url = "https://toyota.jp/ucar/catalog/brand-SUBARU/car-ALCYONE_SVX/199109/4500997/"
+
+[[sources]]
+id = "legacypic"
+kind = "independent"
+name = "legacypic.uk, first generation Alcyone SVX"
+url = "https://legacypic.uk/car/specs.php?id=504"
+
+[[sources]]
+id = "wiki-six"
+kind = "independent"
+name = "Wikipedia, Subaru six-cylinder engines"
+url = "https://en.wikipedia.org/wiki/Subaru_six-cylinder_engines"
+
+[[sources]]
+id = "manual"
+kind = "manufacturer"
+name = "Subaru SVX 1992 factory manual (reprint)"
+url = "https://workshop-manuals.com/subaru/svx/l6-3.3l_dohc/powertrain_management/tune-up_and_engine_performance_checks/firing_order/component_information/specifications/"
+
+[[sources]]
+id = "enginetechspecs"
+kind = "independent"
+name = "Engine Tech Specs, EG33"
+url = "https://www.enginetechspecs.com/subaru_eg33_technical_data.html"
+
+[[sources]]
+id = "svxnet"
+kind = "independent"
+name = "Subaru SVX World Network, 10,000 rpm engine thread"
+url = "https://www.subaru-svx.net/forum/archive/index.php/t-60006.html"

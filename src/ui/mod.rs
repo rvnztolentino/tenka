@@ -8,6 +8,7 @@ mod inline;
 mod rotary;
 mod shapes;
 pub mod theme;
+mod vee;
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -138,6 +139,11 @@ fn draw_engine(buf: &mut Buffer, area: Rect, engine: &Engine, sim: &Sim) {
         Layout::Inline { cylinders } => inline::draw(buf, area, sim, cylinders),
         Layout::Boxer { cylinders } => boxer::draw(buf, area, sim, cylinders),
         Layout::Rotary { rotors } => rotary::draw(buf, area, sim, rotors),
+        Layout::V {
+            cylinders,
+            angle,
+            numbering,
+        } => vee::draw(buf, area, sim, cylinders, angle, numbering),
     }
 }
 
@@ -472,8 +478,9 @@ mod tests {
 
     #[test]
     fn comparison_shows_both_engines_and_their_figures() {
-        let mut a = all();
-        a.selected = a.engines.iter().position(|e| e.code == "4G63T").unwrap();
+        let mut engines = crate::data::load().unwrap();
+        engines.retain(|e| e.code == "4G63T" || e.code == "2JZ-GTE");
+        let mut a = App::new(engines, Garage::default());
         press(&mut a, "c");
         let text = lines(&render(&a, 80, 24)).join("\n");
         for part in [

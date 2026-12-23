@@ -66,7 +66,16 @@ fn draw_list(buf: &mut Buffer, area: Rect, app: &App) {
     }
 
     let rows = area.height as usize - 1;
-    let first = (cursor + 1).saturating_sub(rows);
+    // Keep the current engine near the middle of a list that is too long.
+    let hidden = found.len().saturating_sub(rows);
+    let first = cursor.saturating_sub(rows / 2).min(hidden);
+    let length = (rows * rows / found.len().max(1)).max(1);
+    if let Some(start) = (first * rows.saturating_sub(length)).checked_div(hidden) {
+        for row in start..start + length {
+            let y = area.y + 1 + row as u16;
+            put(buf, area.right(), y, "┃", on(MUTED));
+        }
+    }
     for (row, &index) in found.iter().skip(first).take(rows).enumerate() {
         let engine = &app.engines[index];
         let y = area.y + 1 + row as u16;

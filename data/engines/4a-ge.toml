@@ -1,0 +1,95 @@
+code = "4A-GE"
+maker = "Toyota"
+car = "Sprinter Trueno (AE86)"
+description = "Light twin-cam 1.6 four, the heart of the Hachiroku."
+
+[layout]
+kind = "inline"
+cylinders = 4
+
+[power]
+ps = 130
+rpm = 6600
+market = "Japan"
+year = 1983
+sources = ["toyota"]
+
+[torque]
+nm = 149
+rpm = 5200
+market = "Japan"
+year = 1983
+sources = ["kuruma", "wiki-ae86"]
+note = "A gross figure, given as 15.2 kgm."
+
+[displacement]
+cc = 1587
+market = "Japan"
+year = 1983
+sources = ["toyota"]
+
+[bore_stroke]
+bore_mm = 81.0
+stroke_mm = 77.0
+market = "Japan"
+year = 1983
+sources = ["drifted", "wiki-a"]
+
+[firing_order]
+order = [1, 3, 4, 2]
+market = "All"
+year = 1983
+sources = ["carscounsel", "manualslib"]
+
+[redline]
+rpm = 7600
+market = "Not stated"
+year = 1983
+sources = ["drifted", "wiki-a"]
+note = "Conflict: Wikipedia's AE86 page puts the US tachometer's red mark at 7,500 rpm."
+
+[fact]
+text = "The 130 PS is a gross figure, so it reads higher than a net rating."
+sources = ["toyota", "wiki-ae86"]
+
+[[sources]]
+id = "toyota"
+kind = "manufacturer"
+name = "Toyota 75 years, Corolla Levin"
+url = "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60003763/"
+
+[[sources]]
+id = "kuruma"
+kind = "independent"
+name = "Kuruma News, Levin and Trueno"
+url = "https://kuruma-news.jp/post/248367/2"
+
+[[sources]]
+id = "wiki-ae86"
+kind = "independent"
+name = "Wikipedia, Toyota AE86"
+url = "https://en.wikipedia.org/wiki/Toyota_AE86"
+
+[[sources]]
+id = "wiki-a"
+kind = "independent"
+name = "Wikipedia, Toyota A engine"
+url = "https://en.wikipedia.org/wiki/Toyota_A_engine"
+
+[[sources]]
+id = "drifted"
+kind = "independent"
+name = "Drifted, 4A-GE guide"
+url = "https://www.drifted.com/4age/"
+
+[[sources]]
+id = "carscounsel"
+kind = "independent"
+name = "Cars Counsel, 4A-GE firing order"
+url = "https://carscounsel.com/4age-firing-order/"
+
+[[sources]]
+id = "manualslib"
+kind = "independent"
+name = "Toyota 4A engine manual on ManualsLib"
+url = "https://www.manualslib.com/manual/1556046/Toyota-4a-F.html?page=6"
