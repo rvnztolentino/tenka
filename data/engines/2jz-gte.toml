@@ -1,0 +1,110 @@
+code = "2JZ-GTE"
+maker = "Toyota"
+car = "Supra RZ (JZA80)"
+description = "Iron-block 3.0 straight-six with sequential twin turbos."
+
+[layout]
+kind = "inline"
+cylinders = 6
+
+# Every figure carries its own market, model year and sources.
+# A figure that cannot be confirmed is left out, and the screen says so.
+
+[power]
+ps = 280
+rpm = 5600
+market = "Japan"
+year = 1997
+sources = ["toyota-catalogue"]
+
+[torque]
+nm = 451.1
+rpm = 3600
+market = "Japan"
+year = 1997
+sources = ["toyota-catalogue"]
+note = "Cars built before August 1997 (no VVT-i) are listed at 431.5 N·m."
+
+[displacement]
+cc = 2997
+market = "Japan"
+year = 1997
+sources = ["toyota-catalogue"]
+
+[bore_stroke]
+bore_mm = 86.0
+stroke_mm = 86.0
+market = "Japan"
+year = 1997
+sources = ["toyota-catalogue"]
+
+[firing_order]
+order = [1, 5, 3, 6, 2, 4]
+market = "All"
+year = 1997
+sources = ["diyautotune", "motorreviewer", "goleby"]
+
+[redline]
+rpm = 6800
+market = "Not stated"
+year = 1997
+sources = ["cartipsdaily", "clublexus"]
+note = "No Toyota document found. Owners report the fuel cut anywhere from 6,800 to 7,200 rpm."
+
+[idle]
+rpm = 650
+market = "USA"
+year = 1997
+sources = ["toyota-manual"]
+
+[fact]
+text = "Toyota rated it at 280 PS in Japan, but 320 hp in the United States."
+sources = ["toyota-catalogue", "toyota-features"]
+
+[[sources]]
+id = "toyota-catalogue"
+kind = "manufacturer"
+name = "Toyota catalogue (toyota.jp)"
+url = "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SUPRA/199708/1000971/"
+
+[[sources]]
+id = "toyota-features"
+kind = "manufacturer"
+name = "Toyota 1997 New Car Features, p. 125"
+url = "https://personal.tcu.edu/blucas/carstuff/supra/misc/Supra1997Manual/1997%20New%20Car%20Features.pdf"
+
+[[sources]]
+id = "toyota-manual"
+kind = "manufacturer"
+name = "Toyota 1997 Supra repair manual RM502U, p. EM-11"
+url = "https://personal.tcu.edu/blucas/carstuff/supra/misc/Supra1997Manual/Engine.pdf"
+
+[[sources]]
+id = "diyautotune"
+kind = "independent"
+name = "DIYAutoTune, MegaSquirt for the Mk4 Supra"
+url = "https://www.diyautotune.com/support/technical-articles/install/how-to-megasquirt-your-toyota-supra-mk-4/"
+
+[[sources]]
+id = "motorreviewer"
+kind = "independent"
+name = "MotorReviewer, Toyota 2JZ"
+url = "https://www.motorreviewer.com/engine.php?engine_id=147"
+
+[[sources]]
+id = "goleby"
+kind = "independent"
+name = "Goleby's Parts, Haltech 1JZ/2JZ technical information"
+url = "https://golebysparts.au/blogs/technical/haltech-1jz-2jz-technical-information"
+
+[[sources]]
+id = "cartipsdaily"
+kind = "independent"
+name = "Car Tips Daily, 2JZ engine specs"
+url = "https://cartipsdaily.com/2jz-engine-specs"
+
+[[sources]]
+id = "clublexus"
+kind = "independent"
+name = "ClubLexus, 2JZ redline thread quoting Supra owners"
+url = "https://clublexus.com/forums/performance-and-maintenance/44204-2jzge-redline.html"

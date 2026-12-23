@@ -1,0 +1,19 @@
+[package]
+name = "tenka"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "点火 - explore and rev legendary JDM engines in your terminal"
+license = "MIT"
+publish = false
+
+[dependencies]
+ctrlc = { version = "3", features = ["termination"] }
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
