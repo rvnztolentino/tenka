@@ -1,6 +1,9 @@
 //! The screen. Everything fits 80x24 and spreads out on larger terminals.
 
 mod boxer;
+mod compare;
+mod drive;
+mod garage;
 mod inline;
 mod rotary;
 mod shapes;
@@ -11,25 +14,47 @@ use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
-use crate::app::App;
+use crate::app::{App, View};
 use crate::data::{Engine, Layout};
-use crate::sim::SLOW_MOTION;
-use theme::{AMBER, BACKGROUND, CREAM, FAINT, MUTED, RED, Rgb, color, mix};
+use crate::sim::{SLOW_MOTION, Sim};
+use theme::{AMBER, BACKGROUND, CREAM, MUTED, RED, Rgb, color, mix};
 
 pub const MIN_WIDTH: u16 = 80;
 pub const MIN_HEIGHT: u16 = 24;
 const MAX_WIDTH: u16 = 100;
 const MAX_HEIGHT: u16 = 30;
-const LIST_WIDTH: u16 = 18;
-/// Rows from the rule above the specs down to the key hints.
-const BOTTOM_ROWS: u16 = 7;
 
-const KEYS: &[(&str, &str)] = &[
+type Hints = &'static [(&'static str, &'static str)];
+
+const ENGINE_KEYS: Hints = &[
     ("↑↓", "rev"),
-    ("space", "blip to redline"),
+    ("space", "blip"),
     ("←→", "engine"),
+    ("c", "compare"),
+    ("g", "garage"),
+    ("/", "search"),
     ("p", "pause"),
     ("q", "quit"),
+];
+const COMPARE_KEYS: Hints = &[
+    ("↑↓", "rev"),
+    ("space", "blip"),
+    ("←→", "other engine"),
+    ("c", "back"),
+    ("p", "pause"),
+    ("q", "quit"),
+];
+const GARAGE_KEYS: Hints = &[
+    ("↑↓←→", "look around"),
+    ("enter", "start engine"),
+    ("g", "back"),
+    ("q", "quit"),
+];
+const SEARCH_KEYS: Hints = &[
+    ("a-z", "code, maker, car or layout"),
+    ("↑↓", "choose"),
+    ("enter", "open"),
+    ("esc", "cancel"),
 ];
 
 pub(crate) fn on(c: Rgb) -> Style {
@@ -85,30 +110,35 @@ pub fn draw(app: &App, buf: &mut Buffer) {
     let w = full.width.min(MAX_WIDTH);
     let h = full.height.min(MAX_HEIGHT);
     let area = Rect::new((full.width - w) / 2, (full.height - h) / 2, w, h);
-    let bottom_rule = area.bottom() - BOTTOM_ROWS;
-    let split = area.x + LIST_WIDTH;
-
     draw_title(buf, area, app);
-    draw_frame(buf, area, split, bottom_rule);
+    let hints = match &app.view {
+        View::Engine => {
+            drive::draw(buf, area, app);
+            ENGINE_KEYS
+        }
+        View::Search { .. } => {
+            drive::draw(buf, area, app);
+            SEARCH_KEYS
+        }
+        View::Compare { other, sim } => {
+            compare::draw(buf, area, app, &app.engines[*other], sim);
+            COMPARE_KEYS
+        }
+        View::Garage { cursor } => {
+            garage::draw(buf, area, app, *cursor);
+            GARAGE_KEYS
+        }
+    };
+    draw_keys(buf, area.x + 1, area.bottom() - 1, hints);
+}
 
-    let list = Rect::new(area.x, area.y + 2, LIST_WIDTH, bottom_rule - area.y - 2);
-    draw_list(buf, list, app);
-
-    let right = Rect::new(split + 1, area.y + 2, area.right() - split - 1, list.height);
-    draw_header(buf, right, app.engine());
-    let tach = Rect::new(right.x + 1, right.bottom() - 3, right.width - 2, 3);
-    let engine = Rect::new(right.x, right.y + 2, right.width, tach.y - right.y - 2);
-    match app.engine().layout {
-        Layout::Inline { cylinders } => inline::draw(buf, engine, &app.sim, cylinders),
-        Layout::Boxer { cylinders } => boxer::draw(buf, engine, &app.sim, cylinders),
-        Layout::Rotary { rotors } => rotary::draw(buf, engine, &app.sim, rotors),
+/// Draws a running engine to fit the area.
+fn draw_engine(buf: &mut Buffer, area: Rect, engine: &Engine, sim: &Sim) {
+    match engine.layout {
+        Layout::Inline { cylinders } => inline::draw(buf, area, sim, cylinders),
+        Layout::Boxer { cylinders } => boxer::draw(buf, area, sim, cylinders),
+        Layout::Rotary { rotors } => rotary::draw(buf, area, sim, rotors),
     }
-    draw_tachometer(buf, tach, app);
-
-    let specs = Rect::new(area.x + 1, bottom_rule + 1, w - 2, 3);
-    draw_specs(buf, specs, app);
-    draw_notes(buf, specs.x, specs.bottom(), specs.right(), app.engine());
-    draw_keys(buf, specs.x, area.bottom() - 1);
 }
 
 fn draw_too_small(buf: &mut Buffer, area: Rect) {
@@ -128,8 +158,18 @@ fn draw_too_small(buf: &mut Buffer, area: Rect) {
 fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
     put(buf, area.x + 1, area.y, "tenka", bold(AMBER));
     put(buf, area.x + 7, area.y, "点火", bold(CREAM));
+    let single = matches!(app.view, View::Engine | View::Search { .. });
     let (text, style) = if app.paused {
         (" PAUSED ", on(BACKGROUND).bg(color(AMBER)))
+    } else if let Some(notice) = &app.notice {
+        let style = on(if notice.is_error { RED } else { AMBER });
+        // Keep clear of the name, however long an error message is.
+        let room = usize::from(area.width) - 14;
+        let text: String = notice.text.chars().take(room).collect();
+        put_right(buf, area.right() - 1, area.y, &text, style);
+        return;
+    } else if !single {
+        return;
     } else if app.engine().redline.is_none() {
         // It revs to its power peak instead, and never shows a red zone.
         ("redline not confirmed: revs to its power peak", on(MUTED))
@@ -141,54 +181,13 @@ fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
     put_right(buf, area.right() - 1, area.y, text, style);
 }
 
-fn draw_frame(buf: &mut Buffer, area: Rect, split: u16, bottom_rule: u16) {
-    let line = "─".repeat(area.width as usize);
-    put(buf, area.x, area.y + 1, &line, on(FAINT));
-    put(buf, area.x, bottom_rule, &line, on(FAINT));
-    put(buf, split, area.y + 1, "┬", on(FAINT));
-    for y in area.y + 2..bottom_rule {
-        put(buf, split, y, "│", on(FAINT));
-    }
-    put(buf, split, bottom_rule, "┴", on(FAINT));
-}
-
-fn draw_list(buf: &mut Buffer, area: Rect, app: &App) {
-    put(buf, area.x + 1, area.y, "ENGINE", on(MUTED));
-    put_right(buf, area.right() - 1, area.y, "REDLINE", on(MUTED));
-
-    let rows = area.height as usize - 1;
-    let first = (app.selected + 1).saturating_sub(rows);
-    for (i, engine) in app.engines.iter().enumerate().skip(first).take(rows) {
-        let y = area.y + 1 + (i - first) as u16;
-        let (name, rpm) = if i == app.selected {
-            let highlight = bold(BACKGROUND).bg(color(AMBER));
-            buf.set_style(Rect::new(area.x, y, area.width, 1), highlight);
-            (highlight, highlight)
-        } else {
-            (on(CREAM), on(MUTED))
-        };
-        put(buf, area.x + 1, y, &engine.code, name);
-        let redline = engine.redline_rpm().map_or("?".into(), thousands);
-        put_right(buf, area.right() - 1, y, &redline, rpm);
-    }
-}
-
-fn draw_header(buf: &mut Buffer, area: Rect, engine: &Engine) {
-    let x = area.x + 1;
-    put(buf, x, area.y, &engine.code, bold(AMBER));
-    let rest = format!("{} {}", engine.maker, engine.car);
-    put(buf, x + width(&engine.code) + 2, area.y, &rest, bold(CREAM));
-    put(buf, x, area.y + 1, &engine.description, on(MUTED));
-}
-
-fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
-    let sim = &app.sim;
+/// Draws the rpm bar with its scale. Without a confirmed redline there is no red
+/// zone. The third row has room for more between the rpm and the ratio.
+fn draw_tachometer(buf: &mut Buffer, area: Rect, sim: &Sim, confirmed: bool) {
     let cells = f64::from(area.width);
     // The scale ends on a full thousand and leaves room for a red zone.
     let full_scale = ((sim.limit() + 500.0) / 1000.0).ceil() * 1000.0;
     let lit = sim.rpm() / full_scale * cells;
-    // Without a confirmed redline there is no red zone to show.
-    let confirmed = app.engine().redline.is_some();
     let red_from = if confirmed {
         sim.limit() / full_scale * cells
     } else {
@@ -235,152 +234,25 @@ fn draw_tachometer(buf: &mut Buffer, area: Rect, app: &App) {
     let rpm = format!("{:>6}", thousands(sim.rpm()));
     put(buf, area.x, y, &rpm, number);
     put(buf, area.x + 7, y, "rpm", on(MUTED));
-    let fires = format!("{:>3.0}", sim.combustions_per_second());
-    put(buf, area.x + 14, y, &fires, bold(CREAM));
-    put(buf, area.x + 18, y, "combustions/s", on(MUTED));
     let ratio = format!("slow motion 1:{SLOW_MOTION:.0}");
     put_right(buf, area.right(), y, &ratio, on(MUTED));
 }
 
-/// One figure in the spec strip: a label over two lines of detail.
-struct Spec {
-    label: &'static str,
-    width: u16,
-    lines: [String; 2],
-    /// False when the lines only say that the figure is not confirmed.
-    confirmed: bool,
-}
-
-impl Spec {
-    fn new(label: &'static str, width: u16, lines: Option<[String; 2]>) -> Self {
-        let confirmed = lines.is_some();
-        let lines = lines.unwrap_or_else(|| ["not".into(), "confirmed".into()]);
-        Spec {
-            label,
-            width,
-            lines,
-            confirmed,
-        }
-    }
-}
-
-fn specs(engine: &Engine) -> [Spec; 6] {
-    let at = |rpm: f64| format!("@ {} rpm", thousands(rpm));
-    let power = engine
-        .power
-        .as_ref()
-        .map(|f| [format!("{} PS", trim(f.value.ps)), at(f.value.rpm)]);
-    let torque = engine
-        .torque
-        .as_ref()
-        .map(|f| [format!("{:.0} N·m", f.value.nm), at(f.value.rpm)]);
-    let displacement = engine.displacement.as_ref().map(|f| {
-        let cc = format!("{} cc", thousands(f.value.cc));
-        [cc, engine.layout.name()]
-    });
-    let size = match engine.layout {
-        // A rotary has no bore or stroke. Each rotor sweeps the same volume.
-        Layout::Rotary { rotors } => {
-            let lines = engine.displacement.as_ref().map(|f| {
-                let each = f.value.cc / f64::from(rotors);
-                [format!("{rotors} × {each:.0} cc"), "no bore/stroke".into()]
-            });
-            Spec::new("ROTORS", 15, lines)
-        }
-        _ => {
-            let lines = engine.bore_stroke.as_ref().map(|f| {
-                let (bore, stroke) = (f.value.bore_mm, f.value.stroke_mm);
-                let shape = if (bore - stroke).abs() < 0.05 {
-                    "square"
-                } else if bore > stroke {
-                    "oversquare"
-                } else {
-                    "undersquare"
-                };
-                [format!("{bore:.1} × {stroke:.1} mm"), shape.into()]
-            });
-            Spec::new("BORE × STROKE", 15, lines)
-        }
-    };
-    let firing = engine.firing_order.as_ref().map(|f| {
-        let order: Vec<String> = f.value.order.iter().map(u8::to_string).collect();
-        let interval = engine.layout.firing_interval();
-        [order.join("-"), format!("every {interval}°")]
-    });
-    let mut firing = Spec::new("FIRING ORDER", 14, firing);
-    if !firing.confirmed {
-        firing.lines = ["not confirmed".into(), "typical shown".into()];
-    }
-    let per_litre = engine
-        .ps_per_litre()
-        .map(|n| [format!("{n:.1} PS"), String::new()]);
-    [
-        Spec::new("POWER", 13, power),
-        Spec::new("TORQUE", 13, torque),
-        Spec::new("DISPLACEMENT", 13, displacement),
-        size,
-        firing,
-        Spec::new("PER LITRE", 9, per_litre),
-    ]
-}
-
-fn draw_specs(buf: &mut Buffer, area: Rect, app: &App) {
-    let specs = specs(app.engine());
-    let used: u16 = specs.iter().map(|s| s.width).sum();
-    let spread = (area.width - used) / (specs.len() as u16 - 1);
-    let mut x = area.x;
-    for spec in &specs {
-        let [value, detail] = &spec.lines;
-        let style = if spec.confirmed {
-            bold(CREAM)
-        } else {
-            on(MUTED)
-        };
-        put(buf, x, area.y, spec.label, on(MUTED));
-        put(buf, x, area.y + 1, value, style);
-        put(buf, x, area.y + 2, detail, on(MUTED));
-        if spec.label == "FIRING ORDER" && spec.confirmed {
-            // Light up the cylinder that is firing now.
-            let slot = app.sim.last_fired();
-            let before: usize = value.split('-').take(slot).map(|n| n.len() + 1).sum();
-            if let Some(cylinder) = value.split('-').nth(slot) {
-                put(buf, x + before as u16, area.y + 1, cylinder, bold(RED));
-            }
-        }
-        x += spec.width + spread;
-    }
-}
-
-fn draw_notes(buf: &mut Buffer, x: u16, y: u16, right: u16, engine: &Engine) {
-    put(buf, x, y, "Fact", on(AMBER));
-    let fact = engine.fact.as_ref().map_or("not confirmed", |f| &f.text);
-    put(buf, x + 8, y, fact, on(CREAM));
-
-    put(buf, x, y + 1, "Source", on(AMBER));
-    let Some(power) = &engine.power else { return };
-    let Some(source) = power.sources.first().and_then(|id| engine.source(id)) else {
-        return;
-    };
-    let text = format!("{}, {} {}", source.name, power.market, power.year);
-    put(buf, x + 8, y + 1, &text, on(MUTED));
-    let others = engine.sources.len() - 1;
-    if others > 0 {
-        put_right(buf, right, y + 1, &format!("+{others} more"), on(MUTED));
-    }
-}
-
-fn draw_keys(buf: &mut Buffer, mut x: u16, y: u16) {
-    for (key, action) in KEYS {
+fn draw_keys(buf: &mut Buffer, mut x: u16, y: u16, hints: Hints) {
+    for (key, action) in hints {
         put(buf, x, y, key, bold(AMBER));
         x += width(key) + 1;
         put(buf, x, y, action, on(MUTED));
-        x += width(action) + 3;
+        x += width(action) + 2;
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::drive::{LIST_WIDTH, specs};
     use super::*;
+    use crate::garage::Garage;
+    use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
     /// The app with only the 2JZ-GTE.
     fn app() -> App {
@@ -390,7 +262,7 @@ mod tests {
     fn app_with(code: &str) -> App {
         let mut engines = crate::data::load().unwrap();
         engines.retain(|e| e.code == code);
-        App::new(engines)
+        App::new(engines, Garage::default())
     }
 
     fn render(app: &App, w: u16, h: u16) -> Buffer {
@@ -418,7 +290,7 @@ mod tests {
     #[test]
     fn every_line_is_exactly_as_wide_as_the_terminal() {
         for engine in crate::data::load().unwrap() {
-            let mut a = App::new(vec![engine]);
+            let mut a = App::new(vec![engine], Garage::default());
             for (w, h) in [(80, 24), (81, 25), (100, 30), (200, 60)] {
                 for _ in 0..12 {
                     a.advance(0.05);
@@ -433,7 +305,7 @@ mod tests {
     #[test]
     fn every_engine_labels_all_its_cylinders_and_strokes() {
         for engine in crate::data::load().unwrap() {
-            let mut a = App::new(vec![engine]);
+            let mut a = App::new(vec![engine], Garage::default());
             let mut seen = String::new();
             for _ in 0..400 {
                 a.advance(0.05);
@@ -568,5 +440,115 @@ mod tests {
         assert_eq!(thousands(6800.0), "6,800");
         assert_eq!(trim(280.0), "280");
         assert_eq!(trim(41.5), "41.5");
+    }
+
+    fn press(app: &mut App, keys: &str) {
+        for c in keys.chars() {
+            app.on_key(KeyEvent::from(KeyCode::Char(c)));
+        }
+    }
+
+    fn all() -> App {
+        App::new(crate::data::load().unwrap(), Garage::default())
+    }
+
+    #[test]
+    fn other_views_are_exactly_as_wide_as_the_terminal_too() {
+        for key in ["c", "g", "/", "/zzz"] {
+            let mut a = all();
+            press(&mut a, key);
+            for step in 0..a.engines.len() {
+                a.advance(0.05);
+                let sizes = [(80, 24), (100, 30), (131, 47)];
+                let (w, h) = sizes[step % sizes.len()];
+                for line in lines(&render(&a, w, h)) {
+                    assert_eq!(width(&line), w, "{line}");
+                }
+                a.on_key(KeyEvent::from(KeyCode::Right));
+            }
+            render(&a, 40, 10);
+        }
+    }
+
+    #[test]
+    fn comparison_shows_both_engines_and_their_figures() {
+        let mut a = all();
+        a.selected = a.engines.iter().position(|e| e.code == "4G63T").unwrap();
+        press(&mut a, "c");
+        let text = lines(&render(&a, 80, 24)).join("\n");
+        for part in [
+            "4G63T",
+            "2JZ-GTE",
+            "Supra RZ",
+            "POWER",
+            "PER LITRE",
+            "93.4 PS",
+        ] {
+            assert!(text.contains(part), "missing {part:?} in\n{text}");
+        }
+        assert!(text.contains("limit set by 2JZ-GTE"), "{text}");
+    }
+
+    #[test]
+    fn every_pair_of_engines_fits_the_comparison() {
+        let mut a = all();
+        for selected in 0..a.engines.len() {
+            a.view = View::Engine;
+            a.selected = selected;
+            press(&mut a, "c");
+            for _ in 1..a.engines.len() {
+                let screen = lines(&render(&a, 80, 24));
+                let View::Compare { other, .. } = a.view else {
+                    panic!("left the comparison");
+                };
+                for engine in [&a.engines[selected], &a.engines[other]] {
+                    assert!(screen[2].contains(&engine.code));
+                    assert!(screen[3].contains(&engine.car), "{}", screen[3]);
+                }
+                a.on_key(KeyEvent::from(KeyCode::Right));
+            }
+        }
+    }
+
+    #[test]
+    fn garage_counts_what_has_been_collected() {
+        let mut a = all();
+        press(&mut a, " ");
+        for _ in 0..200 {
+            a.advance(0.025);
+        }
+        let total = a.engines.len();
+        let title = lines(&render(&a, 80, 24)).remove(0);
+        assert!(title.contains("is in your garage"), "{title}");
+        press(&mut a, "g");
+        let text = lines(&render(&a, 80, 24)).join("\n");
+        assert!(text.contains(&format!("1 of {total}")), "{text}");
+        for engine in &a.engines {
+            assert!(text.contains(&engine.code), "missing {}", engine.code);
+        }
+    }
+
+    #[test]
+    fn long_errors_stay_inside_the_title_bar() {
+        let mut a = all();
+        a.show_error("garage not saved: ".repeat(12));
+        let title = lines(&render(&a, 80, 24)).remove(0);
+        assert!(title.starts_with(" tenka 点火 "));
+        assert_eq!(width(&title), 80);
+    }
+
+    #[test]
+    fn search_filters_the_list() {
+        let mut a = all();
+        press(&mut a, "/honda");
+        let text = lines(&render(&a, 80, 24)).join("\n");
+        assert!(text.contains("/honda█") && text.contains("F20C"));
+        assert!(!text.contains("RB26DETT"));
+        press(&mut a, "zz");
+        assert!(
+            lines(&render(&a, 80, 24))
+                .join("\n")
+                .contains("nothing found")
+        );
     }
 }

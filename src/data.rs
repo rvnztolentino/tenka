@@ -4,6 +4,8 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
+use crate::sim::DEFAULT_LIMIT;
+
 macro_rules! engine_files {
     ($($name:literal),+ $(,)?) => {
         &[$(($name, include_str!(concat!("../data/engines/", $name, ".toml")))),+]
@@ -166,6 +168,14 @@ pub struct Engine {
 impl Engine {
     pub fn redline_rpm(&self) -> Option<f64> {
         self.redline.as_ref().map(|f| f.value.rpm)
+    }
+
+    /// Highest rpm the engine reaches on screen. Without a confirmed redline it
+    /// only goes to its power peak.
+    pub fn top_rpm(&self) -> f64 {
+        self.redline_rpm()
+            .or(self.power.as_ref().map(|f| f.value.rpm))
+            .unwrap_or(DEFAULT_LIMIT)
     }
 
     /// Power per litre, worked out from the two confirmed figures.

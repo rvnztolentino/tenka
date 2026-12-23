@@ -3,26 +3,57 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use crate::data::{Engine, Layout};
-use crate::sim::{DEFAULT_IDLE, DEFAULT_LIMIT, Kind, Sim};
+use crate::garage::Garage;
+use crate::sim::{DEFAULT_IDLE, Kind, Sim};
 
 /// Change in rpm for one press of the up or down key.
 const THROTTLE_STEP: f64 = 200.0;
+/// How long a message stays in the title bar, in seconds.
+const NOTICE_TIME: f64 = 4.0;
+/// Longest search text. It has to fit the engine list.
+const MAX_QUERY: usize = 14;
+
+/// What the screen is showing.
+pub enum View {
+    /// One engine with all its figures.
+    Engine,
+    /// The selected engine next to another one, at the same rpm.
+    Compare { other: usize, sim: Sim },
+    /// The collection, with a cursor on one engine.
+    Garage { cursor: usize },
+    /// Typing in the search box above the engine list.
+    Search { query: String, cursor: usize },
+}
+
+/// A short message in the title bar.
+pub struct Notice {
+    pub text: String,
+    pub is_error: bool,
+    left: f64,
+}
 
 pub struct App {
     pub engines: Vec<Engine>,
     pub selected: usize,
     pub sim: Sim,
+    pub view: View,
+    pub garage: Garage,
+    pub notice: Option<Notice>,
     pub paused: bool,
     pub quit: bool,
 }
 
 impl App {
-    pub fn new(engines: Vec<Engine>) -> Self {
+    /// `engines` must not be empty.
+    pub fn new(engines: Vec<Engine>, garage: Garage) -> Self {
         let sim = start(&engines[0]);
         App {
             engines,
             selected: 0,
             sim,
+            view: View::Engine,
+            garage,
+            notice: None,
             paused: false,
             quit: false,
         }
@@ -32,9 +63,56 @@ impl App {
         &self.engines[self.selected]
     }
 
+    /// Number of engines in the garage, leaving out codes from other versions.
+    pub fn collected(&self) -> usize {
+        let collected = |e: &&Engine| self.garage.contains(&e.code);
+        self.engines.iter().filter(collected).count()
+    }
+
+    pub fn show_error(&mut self, text: String) {
+        self.notice = Some(Notice {
+            text,
+            is_error: true,
+            left: 2.0 * NOTICE_TIME,
+        });
+    }
+
     pub fn advance(&mut self, dt: f64) {
-        if !self.paused {
-            self.sim.advance(dt);
+        if let Some(notice) = &mut self.notice {
+            notice.left -= dt;
+            if notice.left <= 0.0 {
+                self.notice = None;
+            }
+        }
+        if self.paused {
+            return;
+        }
+        self.sim.advance(dt);
+        self.collect(self.selected, self.sim.rpm());
+        if let View::Compare { other, sim } = &mut self.view {
+            sim.advance(dt);
+            let (other, rpm) = (*other, sim.rpm());
+            self.collect(other, rpm);
+        }
+    }
+
+    /// Puts an engine in the garage once it is at its redline.
+    fn collect(&mut self, index: usize, rpm: f64) {
+        let engine = &self.engines[index];
+        if rpm < engine.top_rpm() || self.garage.contains(&engine.code) {
+            return;
+        }
+        let code = engine.code.clone();
+        match self.garage.collect(&code) {
+            Ok(_) => {
+                let count = format!("{}/{}", self.collected(), self.engines.len());
+                self.notice = Some(Notice {
+                    text: format!("{code} is in your garage  {count}"),
+                    is_error: false,
+                    left: NOTICE_TIME,
+                });
+            }
+            Err(error) => self.show_error(format!("garage not saved: {error}")),
         }
     }
 
@@ -49,44 +127,183 @@ impl App {
             }
             return;
         }
-        match key.code {
+        match self.view {
+            View::Engine | View::Compare { .. } => self.on_driving_key(key.code),
+            View::Garage { cursor } => self.on_garage_key(key.code, cursor),
+            View::Search { .. } => self.on_search_key(key.code),
+        }
+    }
+
+    fn on_driving_key(&mut self, key: KeyCode) {
+        let comparing = matches!(self.view, View::Compare { .. });
+        match key {
             KeyCode::Char('q') => self.quit = true,
             KeyCode::Char('p') => self.paused = !self.paused,
-            KeyCode::Left => self.select(-1),
-            KeyCode::Right => self.select(1),
-            KeyCode::Up if !self.paused => self.sim.throttle(THROTTLE_STEP),
-            KeyCode::Down if !self.paused => self.sim.throttle(-THROTTLE_STEP),
-            KeyCode::Char(' ') if !self.paused => self.sim.blip(),
+            KeyCode::Up => self.drive(|sim| sim.throttle(THROTTLE_STEP)),
+            KeyCode::Down => self.drive(|sim| sim.throttle(-THROTTLE_STEP)),
+            KeyCode::Char(' ') => self.drive(Sim::blip),
+            KeyCode::Left => self.step(-1),
+            KeyCode::Right => self.step(1),
+            KeyCode::Char('c') | KeyCode::Esc if comparing => {
+                self.view = View::Engine;
+                self.sim = start(self.engine());
+            }
+            KeyCode::Char('c') if self.engines.len() > 1 => {
+                self.compare_with((self.selected + 1) % self.engines.len());
+            }
+            KeyCode::Char('g') if !comparing => {
+                self.view = View::Garage {
+                    cursor: self.selected,
+                };
+            }
+            KeyCode::Char('/') if !comparing => {
+                self.view = View::Search {
+                    query: String::new(),
+                    cursor: 0,
+                };
+            }
             _ => {}
         }
     }
 
-    fn select(&mut self, step: isize) {
-        let count = self.engines.len() as isize;
-        let next = (self.selected as isize + step).rem_euclid(count) as usize;
-        if next != self.selected {
-            self.selected = next;
-            self.sim = start(&self.engines[next]);
+    /// Works the throttle of every engine on the screen.
+    fn drive(&mut self, action: impl Fn(&mut Sim)) {
+        if self.paused {
+            return;
         }
+        action(&mut self.sim);
+        if let View::Compare { sim, .. } = &mut self.view {
+            action(sim);
+        }
+    }
+
+    /// Moves to the next engine, or to the next one to compare with.
+    fn step(&mut self, by: isize) {
+        let count = self.engines.len();
+        let next = |from: usize| (from as isize + by).rem_euclid(count as isize) as usize;
+        if let View::Compare { other, .. } = self.view {
+            let mut to = next(other);
+            if to == self.selected {
+                to = next(to);
+            }
+            self.compare_with(to);
+        } else {
+            self.select(next(self.selected));
+        }
+    }
+
+    fn select(&mut self, index: usize) {
+        self.view = View::Engine;
+        if index != self.selected {
+            self.selected = index;
+            self.sim = start(self.engine());
+        }
+    }
+
+    /// Runs both engines over the range they share, so they stay at one rpm.
+    fn compare_with(&mut self, other: usize) {
+        let mut sims = [start(self.engine()), start(&self.engines[other])];
+        let idle = sims[0].idle().max(sims[1].idle());
+        let limit = sims[0].limit().min(sims[1].limit());
+        for sim in &mut sims {
+            sim.set_range(idle, limit);
+        }
+        let [mine, sim] = sims;
+        self.sim = mine;
+        self.view = View::Compare { other, sim };
+    }
+
+    fn on_garage_key(&mut self, key: KeyCode, cursor: usize) {
+        let last = self.engines.len() - 1;
+        let to = match key {
+            KeyCode::Char('q') => {
+                self.quit = true;
+                return;
+            }
+            KeyCode::Char('g') | KeyCode::Esc => {
+                self.view = View::Engine;
+                return;
+            }
+            KeyCode::Enter => return self.select(cursor),
+            // The garage has columns, filled from top to bottom.
+            KeyCode::Up => cursor.saturating_sub(1),
+            KeyCode::Down => (cursor + 1).min(last),
+            KeyCode::Left => cursor.checked_sub(self.garage_rows()).unwrap_or(cursor),
+            KeyCode::Right if cursor + self.garage_rows() <= last => cursor + self.garage_rows(),
+            _ => cursor,
+        };
+        self.view = View::Garage { cursor: to };
+    }
+
+    /// Rows in each of the three garage columns.
+    pub fn garage_rows(&self) -> usize {
+        self.engines.len().div_ceil(3)
+    }
+
+    fn on_search_key(&mut self, key: KeyCode) {
+        let found = self.search_results();
+        let View::Search { query, cursor } = &mut self.view else {
+            return;
+        };
+        match key {
+            KeyCode::Esc => self.view = View::Engine,
+            KeyCode::Enter => {
+                if let Some(&index) = found.get(*cursor) {
+                    self.select(index);
+                }
+            }
+            KeyCode::Up => *cursor = cursor.saturating_sub(1),
+            KeyCode::Down if *cursor + 1 < found.len() => *cursor += 1,
+            KeyCode::Backspace => {
+                query.pop();
+                *cursor = 0;
+            }
+            KeyCode::Char(c) if query.len() < MAX_QUERY && (c.is_ascii_graphic() || c == ' ') => {
+                query.push(c);
+                *cursor = 0;
+            }
+            _ => {}
+        }
+    }
+
+    /// Engines that match every word of the search, or all without a search.
+    pub fn search_results(&self) -> Vec<usize> {
+        let words: Vec<String> = match &self.view {
+            View::Search { query, .. } => query.split_whitespace().map(simplify).collect(),
+            _ => vec![],
+        };
+        let matches = |engine: &Engine| {
+            let layout = engine.layout.name();
+            let text = [&engine.code, &engine.maker, &engine.car, &layout].map(|t| simplify(t));
+            let text = text.join(" ");
+            words.iter().all(|word| text.contains(word))
+        };
+        (0..self.engines.len())
+            .filter(|&i| matches(&self.engines[i]))
+            .collect()
     }
 }
 
-/// A new engine, idling. Without a confirmed redline it revs to its power peak.
+/// Drops case and punctuation, so that "2jzgte" finds "2JZ-GTE".
+fn simplify(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == ' ')
+        .collect::<String>()
+        .to_ascii_lowercase()
+}
+
+/// A new engine, idling.
 fn start(engine: &Engine) -> Sim {
     let kind = match engine.layout {
         Layout::Rotary { .. } => Kind::Rotary,
         _ => Kind::Piston,
     };
     let idle = engine.idle.as_ref().map_or(DEFAULT_IDLE, |f| f.value.rpm);
-    let limit = engine
-        .redline_rpm()
-        .or(engine.power.as_ref().map(|f| f.value.rpm))
-        .unwrap_or(DEFAULT_LIMIT);
     let order = match &engine.firing_order {
         Some(f) => f.value.order.clone(),
         None => engine.layout.typical_order(),
     };
-    Sim::new(kind, idle, limit, order)
+    Sim::new(kind, idle, engine.top_rpm(), order)
 }
 
 #[cfg(test)]
@@ -94,11 +311,17 @@ mod tests {
     use super::*;
 
     fn app() -> App {
-        App::new(crate::data::load().unwrap())
+        App::new(crate::data::load().unwrap(), Garage::default())
     }
 
     fn press(app: &mut App, code: KeyCode) {
         app.on_key(KeyEvent::from(code));
+    }
+
+    fn type_text(app: &mut App, text: &str) {
+        for c in text.chars() {
+            press(app, KeyCode::Char(c));
+        }
     }
 
     fn run(app: &mut App, seconds: f64) {
@@ -147,7 +370,105 @@ mod tests {
         assert!(a.quit);
 
         let mut a = app();
+        press(&mut a, KeyCode::Char('/'));
         a.on_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
         assert!(a.quit);
+    }
+
+    #[test]
+    fn every_engine_can_be_collected_with_a_blip() {
+        let mut a = app();
+        for n in 0..a.engines.len() {
+            assert_eq!(a.collected(), n);
+            press(&mut a, KeyCode::Char(' '));
+            run(&mut a, 4.0);
+            let code = a.engine().code.clone();
+            assert!(a.garage.contains(&code), "{code}");
+            press(&mut a, KeyCode::Right);
+        }
+        assert_eq!(a.selected, 0, "the list wraps around");
+    }
+
+    #[test]
+    fn revving_below_redline_collects_nothing() {
+        let mut a = app();
+        for _ in 0..10 {
+            press(&mut a, KeyCode::Up);
+        }
+        run(&mut a, 3.0);
+        assert_eq!(a.collected(), 0);
+    }
+
+    #[test]
+    fn compared_engines_share_one_rpm() {
+        let mut a = app();
+        press(&mut a, KeyCode::Char('c'));
+        for _ in 0..a.engines.len() {
+            press(&mut a, KeyCode::Char(' '));
+            for _ in 0..100 {
+                a.advance(1.0 / 40.0);
+                let View::Compare { other, sim } = &a.view else {
+                    panic!("left the comparison");
+                };
+                assert_eq!(a.sim.rpm(), sim.rpm());
+                assert_ne!(a.selected, *other);
+                assert!(sim.rpm() <= a.engine().top_rpm().min(a.engines[*other].top_rpm()));
+            }
+            press(&mut a, KeyCode::Right);
+        }
+        press(&mut a, KeyCode::Char('c'));
+        assert!(matches!(a.view, View::Engine));
+        assert_eq!(a.sim.limit(), a.engine().top_rpm());
+    }
+
+    #[test]
+    fn search_ignores_case_and_punctuation() {
+        let mut a = app();
+        press(&mut a, KeyCode::Char('/'));
+        type_text(&mut a, "2jzg");
+        assert_eq!(a.search_results().len(), 1);
+        press(&mut a, KeyCode::Enter);
+        assert_eq!(a.engine().code, "2JZ-GTE");
+        assert!(matches!(a.view, View::Engine));
+
+        for (query, code) in [("mazda rotor", "13B-REW"), ("flat-4", "EJ207")] {
+            press(&mut a, KeyCode::Char('/'));
+            type_text(&mut a, query);
+            press(&mut a, KeyCode::Enter);
+            assert_eq!(a.engine().code, code);
+        }
+    }
+
+    #[test]
+    fn search_can_be_cancelled_or_find_nothing() {
+        let mut a = app();
+        press(&mut a, KeyCode::Char('/'));
+        // The control keys are just letters here.
+        type_text(&mut a, "qpgc and much more text than fits");
+        assert!(!a.quit && !a.paused);
+        assert!(a.search_results().is_empty());
+        press(&mut a, KeyCode::Down);
+        press(&mut a, KeyCode::Enter);
+        assert!(matches!(a.view, View::Search { .. }));
+        press(&mut a, KeyCode::Esc);
+        assert_eq!(a.selected, 0);
+        assert!(matches!(a.view, View::Engine));
+    }
+
+    #[test]
+    fn the_garage_cursor_stays_inside_and_opens_an_engine() {
+        let mut a = app();
+        press(&mut a, KeyCode::Char('g'));
+        for key in [KeyCode::Up, KeyCode::Left, KeyCode::Right, KeyCode::Down] {
+            for _ in 0..40 {
+                press(&mut a, key);
+                let View::Garage { cursor } = a.view else {
+                    panic!("left the garage");
+                };
+                assert!(cursor < a.engines.len());
+            }
+        }
+        press(&mut a, KeyCode::Enter);
+        assert_eq!(a.selected, a.engines.len() - 1);
     }
 }

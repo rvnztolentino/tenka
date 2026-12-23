@@ -128,6 +128,18 @@ impl Sim {
         self.rpm
     }
 
+    pub fn idle(&self) -> f64 {
+        self.idle
+    }
+
+    /// Changes the lowest and highest rpm.
+    pub fn set_range(&mut self, idle: f64, limit: f64) {
+        self.idle = idle;
+        self.limit = limit;
+        self.rpm = self.rpm.clamp(idle, limit);
+        self.target = self.target.clamp(idle, limit);
+    }
+
     pub fn limit(&self) -> f64 {
         self.limit
     }

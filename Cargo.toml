@@ -18,6 +18,6 @@ lto = true
 codegen-units = 1
 strip = true
 
-# The tests draw thousands of frames.
-[profile.test]
+# Keeps the animation smooth in debug builds, and the drawing tests fast.
+[profile.dev]
 opt-level = 1

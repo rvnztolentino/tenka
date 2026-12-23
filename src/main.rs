@@ -9,6 +9,7 @@ use ratatui::DefaultTerminal;
 use ratatui::crossterm::event::{self, Event};
 
 use tenka::app::App;
+use tenka::garage::{self, Garage};
 use tenka::{data, ui};
 
 const FRAME: Duration = Duration::from_millis(25);
@@ -52,7 +53,11 @@ fn start() -> Result<(), Box<dyn Error>> {
     if !io::stdout().is_terminal() || !io::stdin().is_terminal() {
         return Err("run this in a terminal, not through a pipe".into());
     }
-    let app = App::new(data::load()?);
+    let (garage, problem) = Garage::open(garage::default_path());
+    let mut app = App::new(data::load()?, garage);
+    if let Some(problem) = problem {
+        app.show_error(problem);
+    }
 
     // A kill signal or a closed window ends the loop, so the terminal is
     // restored on that path too.
