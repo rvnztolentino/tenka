@@ -17,13 +17,21 @@ You need [Git](https://git-scm.com), [Rust](https://rustup.rs) 1.88 or newer, an
 
 1. Clone this repository.
 2. Open a terminal in the cloned folder.
-3. Build and start tenka:
+3. Install tenka:
 
 ```sh
-cargo run --release
+cargo install --path . --locked
 ```
 
-The first build downloads the Rust libraries, so it needs a connection. After that, tenka runs offline. Use the same command each time you want to run it.
+Then start it from any folder:
+
+```sh
+tenka
+```
+
+If the command isn't found, open a new terminal. If that doesn't help, add Cargo's `bin` folder to your PATH: `~/.cargo/bin`, or `%USERPROFILE%\.cargo\bin` on Windows.
+
+Installing downloads the Rust libraries, so it needs a connection. After that, tenka runs offline. To update, pull the latest code and run the install command again. To remove it, run `cargo uninstall tenka`.
 
 ## Controls
 
@@ -72,6 +80,7 @@ The drawings are simplified. V engines may be drawn narrower than they are, and 
 ## Development
 
 ```sh
+cargo run --release
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
