@@ -69,14 +69,6 @@ When a figure can't be confirmed, tenka says so instead of guessing:
 
 The drawings are simplified. V engines may be drawn narrower than they are, and engines without a sourced idle speed idle at 800 rpm.
 
-## Tech stack
-
-- **Rust** (2024 edition)
-- **Ratatui** with Crossterm for the terminal screen and keys
-- **Serde** and **TOML** for the engine data, which is built into the program
-- **ctrlc** to restore the terminal when the program is stopped from outside
-- **GitHub Actions** for tests and release builds
-
 ## Development
 
 ```sh
