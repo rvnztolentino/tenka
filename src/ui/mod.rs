@@ -162,9 +162,9 @@ fn draw_engine(buf: &mut Buffer, area: Rect, engine: &Engine, sim: &Sim) {
         Layout::Rotary { rotors } => rotary::draw(buf, area, sim, rotors),
         Layout::V {
             cylinders,
-            angle,
             numbering,
-        } => vee::draw(buf, area, sim, cylinders, angle, numbering),
+            ..
+        } => vee::draw(buf, area, sim, cylinders, numbering),
     }
 }
 
