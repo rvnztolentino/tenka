@@ -1,4 +1,4 @@
-# tenka 点火
+# tenka
 
 tenka is a terminal app for exploring and revving 25 legendary JDM engines. Each one is animated in slow motion, with moving pistons or rotors that speed up as the revs climb.
 
