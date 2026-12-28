@@ -1,6 +1,6 @@
 # tenka 点火
 
-tenka is a terminal app for exploring and revving 25 legendary JDM engines. Each one is animated in slow motion, with moving pistons or rotors that speed up as the revs climb. It works fully offline, and every figure comes with its source.
+tenka is a terminal app for exploring and revving 25 legendary JDM engines. Each one is animated in slow motion, with moving pistons or rotors that speed up as the revs climb.
 
 ![tenka revving a 2JZ-GTE, a 13B-REW and an EJ207, then comparing two engines and opening the garage](docs/demo.gif)
 
@@ -31,7 +31,7 @@ tenka
 
 If the command isn't found, open a new terminal. If that doesn't help, add Cargo's `bin` folder to your PATH: `~/.cargo/bin`, or `%USERPROFILE%\.cargo\bin` on Windows.
 
-Installing downloads the Rust libraries, so it needs a connection. After that, tenka runs offline. To update, pull the latest code and run the install command again. To remove it, run `cargo uninstall tenka`.
+To update, pull the latest code and run the install command again. To remove it, run `cargo uninstall tenka`.
 
 ## Controls
 
@@ -44,15 +44,9 @@ Installing downloads the Rust libraries, so it needs a connection. After that, t
 - `p`: pause
 - `q`: quit
 
-tenka opens with a short intro. Press any key to skip it.
-
-The last line of the screen always shows the keys that work in the current view.
-
 Some terminals don't tell programs when a key is let go. There, the revs start to fall a moment after you release `Space`, and a quick tap gives a short rev.
 
 ## Configuration
-
-None needed: there are no keys, accounts or settings files.
 
 **Colours:** on macOS and Linux, tenka uses full colour when `COLORTERM` is `truecolor` or `24bit`, which most modern terminals set themselves. Otherwise it uses the closest of 256 colours.
 
@@ -65,10 +59,6 @@ None needed: there are no keys, accounts or settings files.
 ## Engine data
 
 Figures are for Japanese-market cars where possible. Each one is confirmed by the manufacturer or by two independent sources that agree. [docs/ENGINES.md](docs/ENGINES.md) lists them all with links, model years and conflicts.
-
-Two things surprise people, and the same page explains both: why so many engines are listed at exactly 280 PS, and why a rotary's power per litre looks so high.
-
-When a figure can't be confirmed, tenka says so instead of guessing:
 
 - **No confirmed redline** (3S-GTE, E07A, S20, SR20DET): the engine revs to its power peak instead.
 - **No confirmed firing order** (1LR-GUE, 3M, E07A, S20): the animation uses a typical order.
@@ -88,7 +78,7 @@ cargo fmt --check
 - `data/engines` has one file per engine. New files also go in the list in `src/data.rs`.
 - `docs/ENGINES.md` is generated. After changing engine data, run `TENKA_WRITE_DOCS=1 cargo test --test engine_docs` in a Unix-style shell.
 
-To release, push a tag that matches the version in `Cargo.toml`, such as `v0.1.0`. GitHub Actions builds tenka for Windows, macOS and Linux and puts the files in a draft release. They aren't signed, so macOS and Windows may warn on first launch.
+To release, push a tag that matches the version in `Cargo.toml`, such as `v0.1.0`. GitHub Actions builds tenka for Windows, macOS and Linux and puts the files in a draft release. macOS and Windows may warn on first launch since they aren't signed.
 
 ## License
 
