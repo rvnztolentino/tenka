@@ -287,7 +287,6 @@ mod tests {
     use super::*;
     use crate::garage::Garage;
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
-    use ratatui::style::Color;
 
     /// The app with only the 2JZ-GTE.
     fn app() -> App {
@@ -565,20 +564,21 @@ mod tests {
     }
 
     #[test]
-    fn the_intro_sweeps_to_redline_and_back() {
+    fn the_intro_bar_fills_once() {
         let mut a = all();
         a.play_intro();
         let mut lit = vec![];
+        let mut last = String::new();
         while matches!(a.view, View::Intro { .. }) {
             let buf = render(&a, 80, 24);
-            assert!(lines(&buf).join("").contains("25 legendary JDM engines"));
-            let is_lit = |c: &Color| *c == color(AMBER) || *c == color(RED);
-            lit.push((0..80).filter(|&x| is_lit(&buf[(x, 11)].fg)).count());
+            last = lines(&buf).join("");
+            assert!(last.contains("25 legendary JDM engines"));
+            lit.push((0..80).filter(|&x| buf[(x, 11)].fg == color(AMBER)).count());
             a.advance(0.025);
         }
-        let top = lit.iter().position(|n| *n == 40).expect("reaches redline");
-        assert!(lit[..top].is_sorted() && lit[top..].is_sorted_by(|a, b| a >= b));
-        assert_eq!((lit[0], lit[lit.len() - 1]), (0, 0));
+        assert!(lit.is_sorted());
+        assert_eq!((lit[0], lit[lit.len() - 1]), (0, 40));
+        assert!(last.contains("100%"));
         // Too small a window still gets the usual message.
         a.play_intro();
         assert!(lines(&render(&a, 60, 20)).join("").contains("80"));
