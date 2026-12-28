@@ -5,6 +5,7 @@ mod compare;
 mod drive;
 mod garage;
 mod inline;
+mod intro;
 mod rotary;
 mod shapes;
 pub mod theme;
@@ -126,8 +127,13 @@ pub fn draw(app: &App, buf: &mut Buffer) {
     let w = full.width.min(MAX_WIDTH);
     let h = full.height.min(MAX_HEIGHT);
     let area = Rect::new((full.width - w) / 2, (full.height - h) / 2, w, h);
+    if let View::Intro { elapsed } = app.view {
+        intro::draw(buf, area, elapsed, app.engines.len());
+        return;
+    }
     draw_title(buf, area, app);
     let hints = match &app.view {
+        View::Intro { .. } => return,
         View::Engine => {
             drive::draw(buf, area, app);
             ENGINE_KEYS
@@ -184,7 +190,7 @@ fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
         View::Compare { other, .. } => {
             app.engine().is_at_power_limit() || app.engines[*other].is_at_power_limit()
         }
-        View::Garage { .. } => false,
+        View::Garage { .. } | View::Intro { .. } => false,
     };
     let single = matches!(app.view, View::Engine | View::Search { .. });
     let (text, style) = if app.paused {
@@ -281,6 +287,7 @@ mod tests {
     use super::*;
     use crate::garage::Garage;
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
+    use ratatui::style::Color;
 
     /// The app with only the 2JZ-GTE.
     fn app() -> App {
@@ -555,6 +562,26 @@ mod tests {
         for engine in &a.engines {
             assert!(text.contains(&engine.code), "missing {}", engine.code);
         }
+    }
+
+    #[test]
+    fn the_intro_sweeps_to_redline_and_back() {
+        let mut a = all();
+        a.play_intro();
+        let mut lit = vec![];
+        while matches!(a.view, View::Intro { .. }) {
+            let buf = render(&a, 80, 24);
+            assert!(lines(&buf).join("").contains("25 legendary JDM engines"));
+            let is_lit = |c: &Color| *c == color(AMBER) || *c == color(RED);
+            lit.push((0..80).filter(|&x| is_lit(&buf[(x, 11)].fg)).count());
+            a.advance(0.025);
+        }
+        let top = lit.iter().position(|n| *n == 40).expect("reaches redline");
+        assert!(lit[..top].is_sorted() && lit[top..].is_sorted_by(|a, b| a >= b));
+        assert_eq!((lit[0], lit[lit.len() - 1]), (0, 0));
+        // Too small a window still gets the usual message.
+        a.play_intro();
+        assert!(lines(&render(&a, 60, 20)).join("").contains("80"));
     }
 
     #[test]

@@ -13,6 +13,8 @@ const THROTTLE_STEP: f64 = 200.0;
 /// the repeats stop. The first repeat takes longer to arrive than the others.
 const FIRST_REPEAT: f64 = 0.7;
 const NEXT_REPEAT: f64 = 0.2;
+/// Length of the opening screen, in seconds.
+pub const INTRO_TIME: f64 = 1.6;
 /// How long a message stays in the title bar, in seconds.
 const NOTICE_TIME: f64 = 4.0;
 /// Longest search text. It has to fit the engine list.
@@ -20,6 +22,8 @@ const MAX_QUERY: usize = 14;
 
 /// What the screen is showing.
 pub enum View {
+    /// The opening screen. It ends by itself or with any key.
+    Intro { elapsed: f64 },
     /// One engine with all its figures.
     Engine,
     /// The selected engine next to another one, at the same rpm.
@@ -88,7 +92,19 @@ impl App {
         });
     }
 
+    pub fn play_intro(&mut self) {
+        self.view = View::Intro { elapsed: 0.0 };
+    }
+
     pub fn advance(&mut self, dt: f64) {
+        // Everything else waits, so that no message is missed.
+        if let View::Intro { elapsed } = &mut self.view {
+            *elapsed += dt;
+            if *elapsed >= INTRO_TIME {
+                self.view = View::Engine;
+            }
+            return;
+        }
         if let Some(notice) = &mut self.notice {
             notice.left -= dt;
             if notice.left <= 0.0 {
@@ -171,7 +187,12 @@ impl App {
             }
             return;
         }
+        // The key that ends the intro also does its usual job.
+        if matches!(self.view, View::Intro { .. }) {
+            self.view = View::Engine;
+        }
         match self.view {
+            View::Intro { .. } => {}
             View::Engine | View::Compare { .. } => self.on_driving_key(key.code),
             View::Garage { cursor } => self.on_garage_key(key.code, cursor),
             View::Search { .. } => self.on_search_key(key.code),
@@ -405,6 +426,33 @@ mod tests {
         }
         run(&mut a, 3.0);
         assert_eq!(a.sim.rpm(), idle);
+    }
+
+    #[test]
+    fn the_intro_ends_by_itself() {
+        let mut a = app();
+        a.play_intro();
+        a.show_error("must be seen after the intro".into());
+        run(&mut a, INTRO_TIME - 0.1);
+        assert!(matches!(a.view, View::Intro { .. }));
+        run(&mut a, 0.2);
+        assert!(matches!(a.view, View::Engine));
+        assert!(a.notice.is_some());
+    }
+
+    #[test]
+    fn any_key_skips_the_intro_and_still_works() {
+        let mut a = app();
+        a.play_intro();
+        // Letting go of the Enter key that started the program is not a press.
+        send(&mut a, KeyCode::Enter, KeyEventKind::Release);
+        assert!(matches!(a.view, View::Intro { .. }));
+        press(&mut a, KeyCode::Char('g'));
+        assert!(matches!(a.view, View::Garage { .. }));
+
+        a.play_intro();
+        press(&mut a, KeyCode::Char('q'));
+        assert!(a.quit);
     }
 
     #[test]

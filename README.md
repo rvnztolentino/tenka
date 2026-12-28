@@ -44,6 +44,8 @@ Installing downloads the Rust libraries, so it needs a connection. After that, t
 - `p`: pause
 - `q`: quit
 
+tenka opens with a short gauge sweep. Press any key to skip it.
+
 The last line of the screen always shows the keys that work in the current view.
 
 Some terminals don't tell programs when a key is let go. There, the revs start to fall a moment after you release `Space`, and a quick tap gives a short rev.

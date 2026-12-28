@@ -66,6 +66,7 @@ fn start() -> Result<(), Box<dyn Error>> {
     if let Some(problem) = problem {
         app.show_error(problem);
     }
+    app.play_intro();
 
     // A kill signal or a closed window ends the loop, so the terminal is
     // restored on that path too.
