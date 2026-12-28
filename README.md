@@ -62,6 +62,8 @@ None needed: there are no keys, accounts or settings files.
 
 Figures are for Japanese-market cars where possible. Each one is confirmed by the manufacturer or by two independent sources that agree. [docs/ENGINES.md](docs/ENGINES.md) lists them all with links, model years and conflicts.
 
+Two things surprise people, and the same page explains both: why so many engines are listed at exactly 280 PS, and why a rotary's power per litre looks so high.
+
 When a figure can't be confirmed, tenka says so instead of guessing:
 
 - **No confirmed redline** (3S-GTE, E07A, S20, SR20DET): the engine revs to its power peak instead.

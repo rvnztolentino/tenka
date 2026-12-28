@@ -4,7 +4,10 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::theme::{AMBER, CREAM, FAINT, MUTED, Rgb};
-use super::{bold, draw_engine, draw_tachometer, on, put, put_right, thousands, trim, width};
+use super::{
+    bold, draw_engine, draw_tachometer, litres_note, on, power_text, put, put_right, thousands,
+    width,
+};
 use crate::app::App;
 use crate::data::Engine;
 use crate::sim::Sim;
@@ -67,7 +70,7 @@ fn rows(engines: [(&Engine, &Sim); 2]) -> [Row; 6] {
     [
         both("POWER", |e, _| {
             let v = e.power.as_ref()?.value;
-            let text = format!("{} PS @ {} rpm", trim(v.ps), thousands(v.rpm));
+            let text = format!("{} @ {} rpm", power_text(e, v.ps), thousands(v.rpm));
             Some((v.ps, text))
         }),
         both("TORQUE", |e, _| {
@@ -81,7 +84,8 @@ fn rows(engines: [(&Engine, &Sim); 2]) -> [Row; 6] {
         }),
         both("PER LITRE", |e, _| {
             let ps = e.ps_per_litre()?;
-            Some((ps, format!("{ps:.1} PS")))
+            let note = litres_note(e).map_or(String::new(), |n| format!(" {n}"));
+            Some((ps, format!("{ps:.1} PS{note}")))
         }),
         both("REDLINE", |e, _| {
             let rpm = e.redline_rpm()?;

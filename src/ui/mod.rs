@@ -100,6 +100,21 @@ fn trim(n: f64) -> String {
     text.strip_suffix(".0").map_or(text.clone(), str::to_owned)
 }
 
+/// Explains the asterisk that [`power_text`] adds.
+const POWER_LIMIT_NOTE: &str = "* 280 PS was the agreed limit for Japanese cars until 2004";
+
+fn power_text(engine: &Engine, ps: f64) -> String {
+    let mark = if engine.is_at_power_limit() { "*" } else { "" };
+    format!("{} PS{mark}", trim(ps))
+}
+
+/// The size a rotary's power per litre is based on. There is more than one way
+/// to measure a rotary, so the maker's figure is spelled out.
+fn litres_note(engine: &Engine) -> Option<String> {
+    let cc = engine.displacement.as_ref()?.value.cc;
+    matches!(engine.layout, Layout::Rotary { .. }).then(|| format!("at {:.1} L", cc / 1000.0))
+}
+
 pub fn draw(app: &App, buf: &mut Buffer) {
     let full = buf.area;
     buf.set_style(full, on(CREAM).bg(color(BACKGROUND)));
@@ -164,6 +179,13 @@ fn draw_too_small(buf: &mut Buffer, area: Rect) {
 fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
     put(buf, area.x + 1, area.y, "tenka", bold(AMBER));
     put(buf, area.x + 7, area.y, "点火", bold(CREAM));
+    let limited = match &app.view {
+        View::Engine | View::Search { .. } => app.engine().is_at_power_limit(),
+        View::Compare { other, .. } => {
+            app.engine().is_at_power_limit() || app.engines[*other].is_at_power_limit()
+        }
+        View::Garage { .. } => false,
+    };
     let single = matches!(app.view, View::Engine | View::Search { .. });
     let (text, style) = if app.paused {
         (" PAUSED ", on(BACKGROUND).bg(color(AMBER)))
@@ -174,13 +196,13 @@ fn draw_title(buf: &mut Buffer, area: Rect, app: &App) {
         let text: String = notice.text.chars().take(room).collect();
         put_right(buf, area.right() - 1, area.y, &text, style);
         return;
-    } else if !single {
-        return;
-    } else if app.engine().redline.is_none() {
+    } else if single && app.engine().redline.is_none() {
         // It revs to its power peak instead, and never shows a red zone.
         ("redline not confirmed: revs to its power peak", on(MUTED))
-    } else if app.sim.at_redline() {
+    } else if single && app.sim.at_redline() {
         (" REDLINE ", bold(CREAM).bg(color(RED)))
+    } else if limited {
+        (POWER_LIMIT_NOTE, on(MUTED))
     } else {
         return;
     };
@@ -557,5 +579,34 @@ mod tests {
                 .join("\n")
                 .contains("nothing found")
         );
+    }
+
+    #[test]
+    fn the_280_ps_mark_always_comes_with_its_note() {
+        let mut limited = 0;
+        for engine in crate::data::load().unwrap() {
+            let ps = engine.power.as_ref().unwrap().value.ps;
+            let a = App::new(vec![engine], Garage::default());
+            let text = lines(&render(&a, 80, 24)).join("\n");
+            assert_eq!(text.contains("280 PS* "), ps == 280.0, "{text}");
+            assert_eq!(text.contains(POWER_LIMIT_NOTE), ps == 280.0, "{text}");
+            limited += usize::from(ps == 280.0);
+        }
+        assert!(limited > 1);
+    }
+
+    #[test]
+    fn a_comparison_explains_the_mark_and_the_rotary_size() {
+        let mut engines = crate::data::load().unwrap();
+        engines.retain(|e| e.code == "13B-REW" || e.code == "F20C");
+        let mut a = App::new(engines, Garage::default());
+        press(&mut a, "c");
+        let text = lines(&render(&a, 80, 24)).join("\n");
+        for part in ["280 PS* @", "214.1 PS at 1.3 L", POWER_LIMIT_NOTE] {
+            assert!(text.contains(part), "missing {part:?} in\n{text}");
+        }
+        press(&mut a, "cg");
+        let garage = lines(&render(&a, 80, 24)).join("\n");
+        assert!(!garage.contains(POWER_LIMIT_NOTE));
     }
 }

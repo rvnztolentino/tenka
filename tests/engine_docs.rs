@@ -29,6 +29,22 @@ fn page(engines: &[Engine]) -> String {
         Every figure in tenka, with its market, model year and sources. A figure is\n\
         confirmed by the manufacturer or by two independent sources that agree.\n\
         Anything else is shown as \"not confirmed\".\n\n\
+        ## Reading the figures\n\n\
+        **Why so many engines make 280 PS.** From 1989 to 2004, Japanese makers agreed\n\
+        not to go over 280 PS for cars sold at home. The figures here are the official\n\
+        ones, so an engine may have made more. tenka marks them with an asterisk. Honda\n\
+        ended it with the 300 PS Legend.\n\
+        Sources: [Best Car](https://bestcarweb.jp/feature/column/726988),\n\
+        [Kuruma News](https://kuruma-news.jp/post/116022),\n\
+        [Car Throttle](https://www.carthrottle.com/features/japanese-gentlemans-agreement-explained),\n\
+        [Honda, 2004 Legend](https://global.honda/jp/news/2004/4041007-legend.html) (manufacturer).\n\n\
+        **How big a rotary is.** tenka uses the maker's size, which counts one chamber\n\
+        per rotor: 1.3 L for the 13B-REW and 2.0 L for the 20B-REW. A rotor fires on\n\
+        every turn of the shaft and a piston on every second turn, so some people double\n\
+        the size to compare them. That also halves the power per litre.\n\
+        Sources: [Jalopnik](https://jalopnik.com/2070903/rotary-displacement-vs-piston-engine-math/),\n\
+        [Wikipedia](https://en.wikipedia.org/wiki/Mazda_Wankel_engine).\n\n\
+        ## All engines\n\n\
         | Engine | Car | Power | Torque | Displacement | Bore × stroke | Firing order | Redline |\n\
         |---|---|---|---|---|---|---|---|\n",
     );

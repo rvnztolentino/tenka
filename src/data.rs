@@ -214,6 +214,13 @@ impl Engine {
             .unwrap_or(DEFAULT_LIMIT)
     }
 
+    /// Whether the power is the 280 PS that Japanese makers agreed not to go
+    /// over between 1989 and 2004. Some kept to it for a few years after.
+    pub fn is_at_power_limit(&self) -> bool {
+        let limit = |f: &Figure<Power>| f.value.ps == 280.0 && f.market == "Japan";
+        self.power.as_ref().is_some_and(limit)
+    }
+
     /// Power per litre, worked out from the two confirmed figures.
     pub fn ps_per_litre(&self) -> Option<f64> {
         let ps = self.power.as_ref()?.value.ps;

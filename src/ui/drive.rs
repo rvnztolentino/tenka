@@ -4,7 +4,10 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::theme::{AMBER, BACKGROUND, CREAM, FAINT, MUTED, RED, color};
-use super::{bold, draw_engine, draw_tachometer, on, put, put_right, thousands, trim, width};
+use super::{
+    bold, draw_engine, draw_tachometer, litres_note, on, power_text, put, put_right, thousands,
+    width,
+};
 use crate::app::{App, View};
 use crate::data::{Engine, Layout};
 
@@ -127,7 +130,7 @@ pub(super) fn specs(engine: &Engine) -> [Spec; 6] {
     let power = engine
         .power
         .as_ref()
-        .map(|f| [format!("{} PS", trim(f.value.ps)), at(f.value.rpm)]);
+        .map(|f| [power_text(engine, f.value.ps), at(f.value.rpm)]);
     let torque = engine
         .torque
         .as_ref()
@@ -169,9 +172,12 @@ pub(super) fn specs(engine: &Engine) -> [Spec; 6] {
     if !firing.confirmed {
         firing.lines = ["not confirmed".into(), "typical shown".into()];
     }
-    let per_litre = engine
-        .ps_per_litre()
-        .map(|n| [format!("{n:.1} PS"), String::new()]);
+    let per_litre = engine.ps_per_litre().map(|n| {
+        [
+            format!("{n:.1} PS"),
+            litres_note(engine).unwrap_or_default(),
+        ]
+    });
     [
         Spec::new("POWER", 13, power),
         Spec::new("TORQUE", 13, torque),

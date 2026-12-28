@@ -6,6 +6,26 @@ Every figure in tenka, with its market, model year and sources. A figure is
 confirmed by the manufacturer or by two independent sources that agree.
 Anything else is shown as "not confirmed".
 
+## Reading the figures
+
+**Why so many engines make 280 PS.** From 1989 to 2004, Japanese makers agreed
+not to go over 280 PS for cars sold at home. The figures here are the official
+ones, so an engine may have made more. tenka marks them with an asterisk. Honda
+ended it with the 300 PS Legend.
+Sources: [Best Car](https://bestcarweb.jp/feature/column/726988),
+[Kuruma News](https://kuruma-news.jp/post/116022),
+[Car Throttle](https://www.carthrottle.com/features/japanese-gentlemans-agreement-explained),
+[Honda, 2004 Legend](https://global.honda/jp/news/2004/4041007-legend.html) (manufacturer).
+
+**How big a rotary is.** tenka uses the maker's size, which counts one chamber
+per rotor: 1.3 L for the 13B-REW and 2.0 L for the 20B-REW. A rotor fires on
+every turn of the shaft and a piston on every second turn, so some people double
+the size to compare them. That also halves the power per litre.
+Sources: [Jalopnik](https://jalopnik.com/2070903/rotary-displacement-vs-piston-engine-math/),
+[Wikipedia](https://en.wikipedia.org/wiki/Mazda_Wankel_engine).
+
+## All engines
+
 | Engine | Car | Power | Torque | Displacement | Bore × stroke | Firing order | Redline |
 |---|---|---|---|---|---|---|---|
 | [1LR-GUE](#1lr-gue) | Lexus LFA | 560 PS @ 8700 | 480 N·m @ 7000 | 4805 cc V10 | 88.0 × 79.0 mm | not confirmed | 9000 rpm |
@@ -103,7 +123,7 @@ Mazda RX-7 Type RS (FD3S)
 - **Displacement:** 1308 cc (Japan, 2000) [toyota.jp used-car catalogue](https://toyota.jp/ucar/catalog/brand-MAZDA/car-RX7/200010/2502436/), [Wikipedia, Mazda Wankel engine](https://en.wikipedia.org/wiki/Mazda_Wankel_engine).
 - **Firing order:** 1-2 (All, 1995) [Haltech, Rotary engine](https://support.haltech.com/portal/en/kb/articles/tuning-rotary-engines), [FuelTech, rotary engine setup guide](https://cdn.shopify.com/s/files/1/0013/0698/4500/files/How_to_Setup_Rotary_Engine_with_FuelTech_ECU_ENG-0.pdf).
 - **Redline:** 8000 rpm (Not stated, 1993) [Driving Line, stock 1993 RX-7 R1](https://www.drivingline.com/articles/looking-back-driving-a-bone-stock-1993-mazda-rx-7-r1/), [Drifted, 13B engine guide](https://drifted.com/13b-engine), [Octane, RX-7 FD guide](https://www.octanevehicles.com/guides/mazda-rx-7-fd). Conflicts: evo quotes 7,000 rpm for UK cars, and Best Car says the warning buzzer sounds near 7,600.
-- **Fact:** Each rotor fires once per turn of the shaft. A piston needs two turns. [FuelTech, rotary engine setup guide](https://cdn.shopify.com/s/files/1/0013/0698/4500/files/How_to_Setup_Rotary_Engine_with_FuelTech_ECU_ENG-0.pdf), [Haltech, Rotary engine](https://support.haltech.com/portal/en/kb/articles/tuning-rotary-engines).
+- **Fact:** Called a 1.3 L, but breathes like a 2.6 L: rotors fire every turn. [Jalopnik, how to measure a rotary](https://jalopnik.com/2070903/rotary-displacement-vs-piston-engine-math/), [Wikipedia, Mazda Wankel engine](https://en.wikipedia.org/wiki/Mazda_Wankel_engine).
 
 ## C30A
 

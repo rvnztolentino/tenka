@@ -42,8 +42,8 @@ sources = ["drivingline", "drifted", "octane"]
 note = "Conflicts: evo quotes 7,000 rpm for UK cars, and Best Car says the warning buzzer sounds near 7,600."
 
 [fact]
-text = "Each rotor fires once per turn of the shaft. A piston needs two turns."
-sources = ["fueltech", "haltech"]
+text = "Called a 1.3 L, but breathes like a 2.6 L: rotors fire every turn."
+sources = ["jalopnik", "wiki-wankel"]
 
 [[sources]]
 id = "catalogue"
@@ -62,6 +62,12 @@ id = "wiki-wankel"
 kind = "independent"
 name = "Wikipedia, Mazda Wankel engine"
 url = "https://en.wikipedia.org/wiki/Mazda_Wankel_engine"
+
+[[sources]]
+id = "jalopnik"
+kind = "independent"
+name = "Jalopnik, how to measure a rotary"
+url = "https://jalopnik.com/2070903/rotary-displacement-vs-piston-engine-math/"
 
 [[sources]]
 id = "haltech"
