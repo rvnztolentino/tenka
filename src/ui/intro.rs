@@ -11,9 +11,9 @@ const BAR: u16 = 40;
 /// Time before and after filling when the bar rests, in seconds.
 const REST: f64 = 0.15;
 
-pub(super) fn draw(buf: &mut Buffer, area: Rect, elapsed: f64, engines: usize) {
+pub(super) fn draw(buf: &mut Buffer, area: Rect, elapsed: f64) {
     let left = area.x + (area.width - BAR) / 2;
-    let y = area.y + area.height / 2 - 3;
+    let y = area.y + area.height / 2 - 2;
 
     // The name lines up with the start of the bar.
     put(buf, left, y, "tenka", bold(AMBER));
@@ -26,8 +26,6 @@ pub(super) fn draw(buf: &mut Buffer, area: Rect, elapsed: f64, engines: usize) {
         put(buf, left + i, y + 2, "━", on(fill));
     }
 
-    let line = format!("{engines} legendary JDM engines");
-    put(buf, left, y + 4, &line, on(MUTED));
     let percent = format!("{:.0}%", done * 100.0);
-    put_right(buf, left + BAR, y + 4, &percent, on(MUTED));
+    put_right(buf, left + BAR, y, &percent, on(MUTED));
 }

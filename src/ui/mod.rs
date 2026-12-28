@@ -128,7 +128,7 @@ pub fn draw(app: &App, buf: &mut Buffer) {
     let h = full.height.min(MAX_HEIGHT);
     let area = Rect::new((full.width - w) / 2, (full.height - h) / 2, w, h);
     if let View::Intro { elapsed } = app.view {
-        intro::draw(buf, area, elapsed, app.engines.len());
+        intro::draw(buf, area, elapsed);
         return;
     }
     draw_title(buf, area, app);
@@ -572,8 +572,8 @@ mod tests {
         while matches!(a.view, View::Intro { .. }) {
             let buf = render(&a, 80, 24);
             last = lines(&buf).join("");
-            assert!(last.contains("25 legendary JDM engines"));
-            lit.push((0..80).filter(|&x| buf[(x, 11)].fg == color(AMBER)).count());
+            assert!(last.contains("tenka 点火"));
+            lit.push((0..80).filter(|&x| buf[(x, 12)].fg == color(AMBER)).count());
             a.advance(0.025);
         }
         assert!(lit.is_sorted());
