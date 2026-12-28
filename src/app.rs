@@ -14,7 +14,7 @@ const THROTTLE_STEP: f64 = 200.0;
 const FIRST_REPEAT: f64 = 0.7;
 const NEXT_REPEAT: f64 = 0.2;
 /// Length of the opening screen, in seconds.
-pub const INTRO_TIME: f64 = 1.6;
+pub const INTRO_TIME: f64 = 0.8;
 /// How long a message stays in the title bar, in seconds.
 const NOTICE_TIME: f64 = 4.0;
 /// Longest search text. It has to fit the engine list.

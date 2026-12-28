@@ -9,7 +9,7 @@ use crate::app::INTRO_TIME;
 
 const BAR: u16 = 40;
 /// Time before and after filling when the bar rests, in seconds.
-const REST: f64 = 0.15;
+const REST: f64 = 0.1;
 
 pub(super) fn draw(buf: &mut Buffer, area: Rect, elapsed: f64) {
     let left = area.x + (area.width - BAR) / 2;
