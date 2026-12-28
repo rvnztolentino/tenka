@@ -18,8 +18,9 @@ const RISE_PER_SECOND: f64 = 7000.0;
 const FALL_PER_SECOND: f64 = 4200.0;
 /// How eagerly the rpm closes in on its target (1/seconds).
 const RESPONSE: f64 = 5.0;
-/// How long a blip stays at redline before the revs drop, in seconds.
-const BLIP_HOLD: f64 = 0.35;
+/// On the gas the engine aims this far past its limit, so that it runs right up
+/// to it instead of creeping over the last few hundred rpm.
+const GAS_AIM: f64 = 1000.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stroke {
@@ -89,12 +90,6 @@ impl Cycle {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Blip {
-    Rising,
-    Holding(f64),
-}
-
 /// The running state of one engine.
 #[derive(Debug, Clone)]
 pub struct Sim {
@@ -102,7 +97,8 @@ pub struct Sim {
     limit: f64,
     rpm: f64,
     target: f64,
-    blip: Option<Blip>,
+    /// Whether the gas pedal is down.
+    gas: bool,
     /// Shaft angle in degrees, from 0 to [`FULL_CYCLE`].
     crank: f64,
     kind: Kind,
@@ -117,7 +113,7 @@ impl Sim {
             limit,
             rpm: idle,
             target: idle,
-            blip: None,
+            gas: false,
             crank: 0.0,
             kind,
             order,
@@ -152,15 +148,15 @@ impl Sim {
         self.rpm <= self.idle
     }
 
-    /// Raises (or lowers) the rpm the engine settles at.
+    /// Raises (or lowers) the rpm the engine settles at off the gas.
     pub fn throttle(&mut self, change: f64) {
-        self.blip = None;
         self.target = (self.target + change).clamp(self.idle, self.limit);
     }
 
-    /// Revs to the redline, then drops back to where the engine was.
-    pub fn blip(&mut self) {
-        self.blip = Some(Blip::Rising);
+    /// On the gas the engine climbs to its redline. Off it, the revs fall back
+    /// to where they were set.
+    pub fn set_gas(&mut self, on: bool) {
+        self.gas = on;
     }
 
     /// Real combustions per second at the current rpm.
@@ -176,8 +172,8 @@ impl Sim {
 
     /// Moves the engine on by `dt` seconds of the viewer's time.
     pub fn advance(&mut self, dt: f64) {
-        let goal = if self.blip.is_some() {
-            self.limit
+        let goal = if self.gas {
+            self.limit + GAS_AIM
         } else {
             self.target
         };
@@ -188,14 +184,8 @@ impl Sim {
             goal
         } else {
             self.rpm + step
-        };
-
-        self.blip = match self.blip {
-            Some(Blip::Rising) if self.at_redline() => Some(Blip::Holding(BLIP_HOLD)),
-            Some(Blip::Holding(left)) if left <= dt => None,
-            Some(Blip::Holding(left)) => Some(Blip::Holding(left - dt)),
-            other => other,
-        };
+        }
+        .min(self.limit);
 
         let degrees_per_second = self.rpm / 60.0 * 360.0 / SLOW_MOTION;
         self.crank = (self.crank + degrees_per_second * dt).rem_euclid(FULL_CYCLE);
@@ -349,28 +339,32 @@ mod tests {
     }
 
     #[test]
-    fn blip_reaches_redline_and_returns() {
+    fn gas_holds_the_redline_and_letting_go_returns() {
         let mut s = sim();
         s.throttle(1350.0);
         for _ in 0..200 {
             s.advance(DT);
         }
-        s.blip();
-        let mut peak: f64 = 0.0;
-        for _ in 0..400 {
+        s.set_gas(true);
+        for _ in 0..200 {
             s.advance(DT);
-            peak = peak.max(s.rpm());
         }
-        assert_eq!(peak, 6800.0);
+        assert_eq!(s.rpm(), 6800.0);
+        s.set_gas(false);
+        s.advance(DT);
+        assert!(s.rpm() < 6800.0);
+        for _ in 0..200 {
+            s.advance(DT);
+        }
         assert_eq!(s.rpm(), 2000.0);
     }
 
     #[test]
     fn revs_change_smoothly_and_stay_in_range() {
         let mut s = sim();
-        s.blip();
         let mut last = s.rpm();
-        for _ in 0..400 {
+        for step in 0..400 {
+            s.set_gas(step < 150);
             s.advance(DT);
             assert!((s.rpm() - last).abs() <= RISE_PER_SECOND * DT + 8.0);
             assert!((650.0..=6800.0).contains(&s.rpm()));

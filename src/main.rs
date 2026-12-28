@@ -1,12 +1,17 @@
 use std::error::Error;
 use std::io::{self, IsTerminal};
+use std::panic;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use ratatui::DefaultTerminal;
-use ratatui::crossterm::event::{self, Event};
+use ratatui::crossterm::event::{
+    self, DisableFocusChange, EnableFocusChange, Event, KeyboardEnhancementFlags,
+    PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
+};
+use ratatui::crossterm::execute;
 
 use tenka::app::App;
 use tenka::garage::{self, Garage};
@@ -69,9 +74,37 @@ fn start() -> Result<(), Box<dyn Error>> {
     ctrlc::set_handler(move || on_signal.store(true, Ordering::Relaxed))?;
 
     // `try_init` also installs a panic hook that restores the terminal.
-    let result = ratatui::try_init().and_then(|terminal| run(terminal, app, &stop));
+    let result = ratatui::try_init().and_then(|terminal| {
+        watch_keys();
+        let restore_screen = panic::take_hook();
+        panic::set_hook(Box::new(move |info| {
+            unwatch_keys();
+            restore_screen(info);
+        }));
+        run(terminal, app, &stop)
+    });
+    unwatch_keys();
     ratatui::restore();
     Ok(result?)
+}
+
+/// Asks the terminal to tell when a key is let go, for the gas pedal, and when
+/// the window loses the keyboard. Terminals that cannot do this ignore it.
+fn watch_keys() {
+    let _ = execute!(io::stdout(), EnableFocusChange);
+    // Windows always reports key releases.
+    if cfg!(not(windows)) {
+        let flags = KeyboardEnhancementFlags::all();
+        let _ = execute!(io::stdout(), PushKeyboardEnhancementFlags(flags));
+    }
+}
+
+/// Has to run before leaving the full screen, which has key settings of its own.
+fn unwatch_keys() {
+    if cfg!(not(windows)) {
+        let _ = execute!(io::stdout(), PopKeyboardEnhancementFlags);
+    }
+    let _ = execute!(io::stdout(), DisableFocusChange);
 }
 
 fn run(mut terminal: DefaultTerminal, mut app: App, stop: &AtomicBool) -> io::Result<()> {
@@ -103,8 +136,10 @@ fn run(mut terminal: DefaultTerminal, mut app: App, stop: &AtomicBool) -> io::Re
             let wait = if moving { FRAME } else { REST };
             let left = wait.saturating_sub(now.elapsed());
             if event::poll(left)? {
-                if let Event::Key(key) = event::read()? {
-                    app.on_key(key);
+                match event::read()? {
+                    Event::Key(key) => app.on_key(key),
+                    Event::FocusLost => app.release_gas(),
+                    _ => {}
                 }
                 // A paused screen only changes after a key or a resize.
                 if !moving || app.quit {

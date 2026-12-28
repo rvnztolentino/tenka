@@ -35,8 +35,8 @@ Installing downloads the Rust libraries, so it needs a connection. After that, t
 
 ## Controls
 
-- `↑` `↓`: rev and ease off
-- `Space`: blip to redline
+- `Space`: gas. Hold it to rev, let go to slow down
+- `↑` `↓`: set a steady rpm to settle at
 - `←` `→`: change engine
 - `c`: compare two engines
 - `g`: open the garage
@@ -45,6 +45,8 @@ Installing downloads the Rust libraries, so it needs a connection. After that, t
 - `q`: quit
 
 The last line of the screen always shows the keys that work in the current view.
+
+Some terminals don't tell programs when a key is let go. There, the revs start to fall a moment after you release `Space`, and a quick tap gives a short rev.
 
 ## Configuration
 

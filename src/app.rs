@@ -8,6 +8,11 @@ use crate::sim::{DEFAULT_IDLE, Kind, Sim};
 
 /// Change in rpm for one press of the up or down key.
 const THROTTLE_STEP: f64 = 200.0;
+/// How long the gas stays down after a press, in seconds. Most terminals only
+/// repeat a held key and never say when it is let go, so the pedal comes up once
+/// the repeats stop. The first repeat takes longer to arrive than the others.
+const FIRST_REPEAT: f64 = 0.7;
+const NEXT_REPEAT: f64 = 0.2;
 /// How long a message stays in the title bar, in seconds.
 const NOTICE_TIME: f64 = 4.0;
 /// Longest search text. It has to fit the engine list.
@@ -39,6 +44,10 @@ pub struct App {
     pub view: View,
     pub garage: Garage,
     pub notice: Option<Notice>,
+    /// Seconds until the gas pedal comes up. Zero when it is up.
+    gas: f64,
+    /// Whether this terminal has shown that it reports held and released keys.
+    reports_release: bool,
     pub paused: bool,
     pub quit: bool,
 }
@@ -54,6 +63,8 @@ impl App {
             view: View::Engine,
             garage,
             notice: None,
+            gas: 0.0,
+            reports_release: false,
             paused: false,
             quit: false,
         }
@@ -87,9 +98,13 @@ impl App {
         if self.paused {
             return;
         }
+        let gas = self.gas > 0.0;
+        self.gas = (self.gas - dt).max(0.0);
+        self.sim.set_gas(gas);
         self.sim.advance(dt);
         self.collect(self.selected, self.sim.rpm());
         if let View::Compare { other, sim } = &mut self.view {
+            sim.set_gas(gas);
             sim.advance(dt);
             let (other, rpm) = (*other, sim.rpm());
             self.collect(other, rpm);
@@ -121,9 +136,33 @@ impl App {
         }
     }
 
+    fn press_gas(&mut self) {
+        if self.paused {
+            return;
+        }
+        self.gas = if self.reports_release {
+            f64::INFINITY
+        } else if self.gas > 0.0 {
+            self.gas.max(NEXT_REPEAT)
+        } else {
+            FIRST_REPEAT
+        };
+    }
+
+    /// Lets the revs fall. Also for when the window loses the keyboard, as the
+    /// key can then be let go without this program hearing of it.
+    pub fn release_gas(&mut self) {
+        self.gas = 0.0;
+    }
+
     pub fn on_key(&mut self, key: KeyEvent) {
-        // Windows also reports key releases.
+        if key.kind != KeyEventKind::Press {
+            self.reports_release = true;
+        }
         if key.kind == KeyEventKind::Release {
+            if key.code == KeyCode::Char(' ') {
+                self.release_gas();
+            }
             return;
         }
         if key.modifiers.contains(KeyModifiers::CONTROL) {
@@ -143,10 +182,13 @@ impl App {
         let comparing = matches!(self.view, View::Compare { .. });
         match key {
             KeyCode::Char('q') => self.quit = true,
-            KeyCode::Char('p') => self.paused = !self.paused,
+            KeyCode::Char('p') => {
+                self.paused = !self.paused;
+                self.release_gas();
+            }
             KeyCode::Up => self.drive(|sim| sim.throttle(THROTTLE_STEP)),
             KeyCode::Down => self.drive(|sim| sim.throttle(-THROTTLE_STEP)),
-            KeyCode::Char(' ') => self.drive(Sim::blip),
+            KeyCode::Char(' ') => self.press_gas(),
             KeyCode::Left => self.step(-1),
             KeyCode::Right => self.step(1),
             KeyCode::Char('c') | KeyCode::Esc if comparing => {
@@ -329,6 +371,20 @@ mod tests {
         }
     }
 
+    fn send(app: &mut App, code: KeyCode, kind: KeyEventKind) {
+        app.on_key(KeyEvent::new_with_kind(code, KeyModifiers::NONE, kind));
+    }
+
+    /// Holds the gas in a terminal that only repeats keys, with typical timing.
+    fn hold_gas(app: &mut App, seconds: f64) {
+        press(app, KeyCode::Char(' '));
+        run(app, 0.5);
+        for _ in 0..((seconds - 0.5) / 0.1) as usize {
+            press(app, KeyCode::Char(' '));
+            run(app, 0.1);
+        }
+    }
+
     fn run(app: &mut App, seconds: f64) {
         for _ in 0..(seconds * 40.0) as usize {
             app.advance(1.0 / 40.0);
@@ -381,12 +437,64 @@ mod tests {
     }
 
     #[test]
-    fn every_engine_can_be_collected_with_a_blip() {
+    fn holding_space_revs_until_the_repeats_stop() {
+        let mut a = app();
+        let mut last = a.sim.rpm();
+        press(&mut a, KeyCode::Char(' '));
+        // Nothing arrives for half a second, but the revs keep climbing.
+        for _ in 0..5 {
+            run(&mut a, 0.1);
+            assert!(a.sim.rpm() > last);
+            last = a.sim.rpm();
+        }
+        hold_gas(&mut a, 3.0);
+        assert!(a.sim.at_redline());
+        run(&mut a, 0.4);
+        assert!(!a.sim.at_redline());
+        run(&mut a, 5.0);
+        assert!(a.sim.at_idle());
+    }
+
+    #[test]
+    fn letting_go_works_at_once_where_the_terminal_reports_it() {
+        let space = KeyCode::Char(' ');
+        let mut a = app();
+        send(&mut a, space, KeyEventKind::Press);
+        send(&mut a, space, KeyEventKind::Repeat);
+        // No more repeats, as when another key is pressed as well.
+        run(&mut a, 4.0);
+        assert!(a.sim.at_redline());
+        send(&mut a, space, KeyEventKind::Release);
+        run(&mut a, 0.05);
+        assert!(!a.sim.at_redline());
+
+        // The window loses the keyboard while the gas is down.
+        send(&mut a, space, KeyEventKind::Press);
+        run(&mut a, 4.0);
+        a.release_gas();
+        run(&mut a, 6.0);
+        assert!(a.sim.at_idle());
+    }
+
+    #[test]
+    fn letting_go_returns_to_the_revs_set_with_the_arrows() {
+        let mut a = app();
+        let idle = a.sim.rpm();
+        for _ in 0..5 {
+            press(&mut a, KeyCode::Up);
+        }
+        hold_gas(&mut a, 4.0);
+        assert!(a.sim.at_redline());
+        run(&mut a, 6.0);
+        assert_eq!(a.sim.rpm(), idle + 1000.0);
+    }
+
+    #[test]
+    fn every_engine_can_be_collected_by_holding_the_gas() {
         let mut a = app();
         for n in 0..a.engines.len() {
             assert_eq!(a.collected(), n);
-            press(&mut a, KeyCode::Char(' '));
-            run(&mut a, 4.0);
+            hold_gas(&mut a, 4.0);
             let code = a.engine().code.clone();
             assert!(a.garage.contains(&code), "{code}");
             press(&mut a, KeyCode::Right);
@@ -409,8 +517,10 @@ mod tests {
         let mut a = app();
         press(&mut a, KeyCode::Char('c'));
         for _ in 0..a.engines.len() {
-            press(&mut a, KeyCode::Char(' '));
-            for _ in 0..100 {
+            for step in 0..100 {
+                if step < 60 {
+                    press(&mut a, KeyCode::Char(' '));
+                }
                 a.advance(1.0 / 40.0);
                 let View::Compare { other, sim } = &a.view else {
                     panic!("left the comparison");

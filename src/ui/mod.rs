@@ -28,8 +28,8 @@ const MAX_HEIGHT: u16 = 30;
 type Hints = &'static [(&'static str, &'static str)];
 
 const ENGINE_KEYS: Hints = &[
-    ("↑↓", "rev"),
-    ("space", "blip"),
+    ("space", "gas"),
+    ("↑↓", "rpm"),
     ("←→", "engine"),
     ("c", "compare"),
     ("g", "garage"),
@@ -38,8 +38,8 @@ const ENGINE_KEYS: Hints = &[
     ("q", "quit"),
 ];
 const COMPARE_KEYS: Hints = &[
-    ("↑↓", "rev"),
-    ("space", "blip"),
+    ("space", "gas"),
+    ("↑↓", "rpm"),
     ("←→", "other engine"),
     ("c", "back"),
     ("p", "pause"),
@@ -542,8 +542,8 @@ mod tests {
     #[test]
     fn garage_counts_what_has_been_collected() {
         let mut a = all();
-        press(&mut a, " ");
-        for _ in 0..200 {
+        for _ in 0..100 {
+            press(&mut a, " ");
             a.advance(0.025);
         }
         let total = a.engines.len();
